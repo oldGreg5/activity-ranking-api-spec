@@ -1,0 +1,1594 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Spec suite explorer</title>
+    <meta
+      name="claude:search"
+      content="An interactive explainer of a spec-first BDD test suite for an activity-ranking API. A metro-map of the repository with clickable stations, five zoom levels, a step-through of one scenario, a right-red or wrong-red quiz and flashcards that cover how the suite works and why it is built that way. Looks like a transit map on white."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#ffffff, #0e1116);
+        --ink: light-dark(#111111, #eef0f3);
+        --soft: light-dark(#f2f3f5, #181c23);
+        --mute: light-dark(#555b66, #a9b0bb);
+        --line: light-dark(#d9dce1, #2a303a);
+        --red: #e6261f;
+        --blue: #0a5cff;
+        --amber: #ffb400;
+        --green: #00a05a;
+      }
+      :root[data-theme='light'] {
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      html {
+        scroll-padding-top: 72px;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.55 Figtree,
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
+        overflow-x: clip;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.05;
+        margin: 0 0 0.4em;
+      }
+      h1 {
+        font-size: clamp(32px, 5vw, 52px);
+        font-weight: 800;
+      }
+      h2 {
+        font-size: clamp(26px, 3.4vw, 38px);
+        font-weight: 800;
+      }
+      h3 {
+        font-size: 20px;
+        font-weight: 800;
+      }
+      p {
+        margin: 0.4em 0 0.8em;
+        max-width: 70ch;
+      }
+      a {
+        color: inherit;
+      }
+      code {
+        font:
+          14px/1.4 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        overflow-wrap: anywhere;
+      }
+      pre {
+        overflow-x: auto;
+        margin: 0;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid var(--blue);
+        outline-offset: 2px;
+      }
+      .band {
+        padding-block: clamp(28px, 4vw, 64px);
+        padding-left: max(5vw, 16px);
+        padding-right: max(5vw, 16px);
+      }
+      .wrap {
+        max-width: 1240px;
+        margin: 0 auto;
+      }
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background: var(--bg);
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        padding: 8px max(5vw, 16px);
+      }
+      .nav a {
+        flex: none;
+        text-decoration: none;
+        padding: 8px 12px;
+        border-radius: 999px;
+        font-weight: 600;
+        font-size: 15px;
+      }
+      .nav a:hover {
+        background: var(--soft);
+      }
+      .lede {
+        font-size: 18px;
+        color: var(--mute);
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+        gap: 28px;
+        align-items: start;
+      }
+      @media (max-width: 900px) {
+        .hero {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      svg.map {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      svg.map .st {
+        cursor: pointer;
+      }
+      svg.map .st circle {
+        fill: var(--bg);
+        stroke: currentColor;
+        stroke-width: 5;
+      }
+      svg.map .st.on circle {
+        fill: currentColor;
+      }
+      svg.map .st:focus-visible circle {
+        stroke-width: 8;
+      }
+      svg.map text {
+        font:
+          700 19px Figtree,
+          system-ui,
+          sans-serif;
+        fill: var(--ink);
+      }
+      svg.map .ln {
+        font:
+          800 18px Figtree,
+          system-ui,
+          sans-serif;
+      }
+      .list {
+        display: none;
+      }
+      @media (max-width: 640px) {
+        svg.map {
+          display: none;
+        }
+        .list {
+          display: block;
+        }
+      }
+      .list h4 {
+        margin: 14px 0 6px;
+        font-size: 15px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .list h4 i {
+        width: 22px;
+        height: 6px;
+        border-radius: 3px;
+        display: inline-block;
+      }
+      .list .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .list button {
+        border: 2px solid var(--line);
+        background: var(--bg);
+        border-radius: 999px;
+        padding: 8px 12px;
+        min-height: 44px;
+      }
+      .list button.on {
+        border-color: currentColor;
+        font-weight: 800;
+      }
+      .panel {
+        background: var(--soft);
+        border-radius: 14px;
+        padding: 20px;
+        position: sticky;
+        top: 64px;
+      }
+      @media (max-width: 900px) {
+        .panel {
+          position: static;
+        }
+      }
+      .panel .tag {
+        display: inline-block;
+        font-weight: 800;
+        font-size: 13px;
+        color: #fff;
+        border-radius: 999px;
+        padding: 2px 10px;
+        margin-bottom: 8px;
+      }
+      .panel dl {
+        margin: 0;
+      }
+      .panel dt {
+        font-weight: 800;
+        margin-top: 10px;
+        font-size: 15px;
+      }
+      .panel dd {
+        margin: 2px 0 0;
+      }
+      .say {
+        border-left: 5px solid var(--red);
+        padding: 6px 12px;
+        margin-top: 12px;
+        font-weight: 600;
+      }
+      .tabs {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin: 14px 0 8px;
+      }
+      .tabs button {
+        border: 2px solid var(--line);
+        background: var(--bg);
+        border-radius: 999px;
+        padding: 8px 14px;
+        min-height: 44px;
+        font-weight: 600;
+      }
+      .tabs button[aria-pressed='true'] {
+        background: var(--ink);
+        color: var(--bg);
+        border-color: var(--ink);
+      }
+      .figs {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 18px;
+        margin-top: 8px;
+      }
+      .figs div b {
+        display: block;
+        font-size: clamp(34px, 5vw, 48px);
+        font-weight: 800;
+        line-height: 1;
+      }
+      .figs div span {
+        color: var(--mute);
+        font-size: 15px;
+      }
+      .zoom {
+        display: grid;
+        grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+        gap: 24px;
+      }
+      @media (max-width: 760px) {
+        .zoom {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .zl {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .zl button {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        text-align: left;
+        border: 0;
+        background: none;
+        padding: 10px;
+        border-radius: 10px;
+        min-height: 44px;
+      }
+      .zl button span {
+        flex: none;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        border: 3px solid currentColor;
+      }
+      .zl button[aria-pressed='true'] {
+        background: var(--soft);
+      }
+      .zl button[aria-pressed='true'] span {
+        background: var(--blue);
+        border-color: var(--blue);
+        color: #fff;
+      }
+      .zc ul {
+        padding-left: 20px;
+        margin: 0.4em 0;
+      }
+      .zc li {
+        margin: 0.25em 0;
+      }
+      .file {
+        color: var(--mute);
+        font-size: 15px;
+      }
+      .walk {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
+      }
+      @media (max-width: 860px) {
+        .walk {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .gh {
+        background: var(--soft);
+        border-radius: 14px;
+        padding: 16px;
+        overflow-x: auto;
+      }
+      .gh div {
+        font:
+          14px/1.7 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        white-space: pre;
+        padding: 0 8px;
+        border-radius: 6px;
+      }
+      .gh div.hl {
+        background: var(--blue);
+        color: #fff;
+      }
+      .ctl {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin: 12px 0;
+      }
+      .ctl button {
+        border: 2px solid var(--ink);
+        background: var(--bg);
+        border-radius: 10px;
+        padding: 8px 16px;
+        min-height: 44px;
+        font-weight: 700;
+      }
+      .ctl button.pri {
+        background: var(--ink);
+        color: var(--bg);
+      }
+      .ctl button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      .dots {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .dots i {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--line);
+      }
+      .dots i.on {
+        background: var(--blue);
+      }
+      .out {
+        border-radius: 10px;
+        padding: 12px;
+        margin-top: 10px;
+        font:
+          14px/1.5 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        overflow-wrap: anywhere;
+        background: var(--soft);
+      }
+      .out.red {
+        border-left: 5px solid var(--red);
+      }
+      .out.green {
+        border-left: 5px solid var(--green);
+      }
+      .quiz {
+        display: grid;
+        gap: 14px;
+      }
+      .q {
+        background: var(--soft);
+        border-radius: 14px;
+        padding: 16px;
+      }
+      .q .msg {
+        font:
+          14px/1.5 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        overflow-wrap: anywhere;
+        margin-bottom: 10px;
+      }
+      .q .row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .q .row button {
+        border: 2px solid var(--ink);
+        background: var(--bg);
+        border-radius: 10px;
+        padding: 8px 14px;
+        min-height: 44px;
+        font-weight: 700;
+      }
+      .q .fb {
+        margin-top: 10px;
+        font-weight: 600;
+      }
+      .q.ok .fb {
+        color: var(--green);
+      }
+      .q.no .fb {
+        color: var(--red);
+      }
+      .score {
+        font-size: 20px;
+        font-weight: 800;
+      }
+      .card {
+        min-height: 220px;
+        border-radius: 16px;
+        padding: 24px;
+        background: var(--ink);
+        color: var(--bg);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 10px;
+        cursor: pointer;
+        border: 0;
+        text-align: left;
+        width: 100%;
+      }
+      .card small {
+        font-weight: 600;
+        opacity: 0.75;
+      }
+      .card .t {
+        font-size: clamp(20px, 2.6vw, 26px);
+        font-weight: 800;
+        line-height: 1.2;
+      }
+      .card .a {
+        font-size: 17px;
+        line-height: 1.5;
+      }
+      .card.flip {
+        background: var(--soft);
+        color: var(--ink);
+      }
+      .meter {
+        height: 10px;
+        background: var(--line);
+        border-radius: 5px;
+        overflow: hidden;
+        margin: 8px 0 4px;
+      }
+      .meter i {
+        display: block;
+        height: 100%;
+        background: var(--green);
+      }
+      footer {
+        color: var(--mute);
+        font-size: 15px;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .card,
+        .panel,
+        .gh div {
+          transition:
+            background 0.15s,
+            color 0.15s;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="nav" aria-label="Sections">
+      <a href="#map">The map</a><a href="#numbers">In numbers</a><a href="#zoom">Zoom levels</a
+      ><a href="#walk">One scenario</a><a href="#redquiz">Right red?</a
+      ><a href="#cards">Flashcards</a>
+    </nav>
+
+    <section class="band" id="map">
+      <div class="wrap">
+        <h1>A test suite for an API that does not exist yet</h1>
+        <p class="lede">
+          Four lines, one route. Pick any station to see what it is, why it exists and how to
+          explain it. Switch between how it works and why it is built this way.
+        </p>
+        <div class="hero">
+          <div>
+            <svg
+              class="map"
+              viewBox="0 0 1000 520"
+              role="img"
+              aria-label="Metro map of the repository: specification, one scenario run, keeping the fake honest, testing the tests"
+              id="svgmap"
+            ></svg>
+            <div class="list" id="listmap"></div>
+          </div>
+          <aside class="panel" id="panel" aria-live="polite"></aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="numbers" style="background: var(--soft)">
+      <div class="wrap">
+        <h2>66 scenarios red for the right reason, 11 of 11 planted bugs caught</h2>
+        <div class="figs" id="figs"></div>
+      </div>
+    </section>
+
+    <section class="band" id="zoom">
+      <div class="wrap">
+        <h2>Zoom in one level at a time</h2>
+        <p>Each level is complete on its own. The full text is in <code>docs/guide/</code>.</p>
+        <div class="zoom">
+          <div class="zl" id="zl" role="group" aria-label="Zoom level"></div>
+          <div class="zc" id="zc"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="walk" style="background: var(--soft)">
+      <div class="wrap">
+        <h2>Follow one scenario through the code</h2>
+        <div class="tabs" role="group" aria-label="Which world">
+          <button id="w-today" aria-pressed="true">Today: no API</button>
+          <button id="w-api" aria-pressed="false">When the API exists</button>
+        </div>
+        <div class="walk">
+          <div class="gh" id="gh" style="background: var(--bg)"></div>
+          <div>
+            <div class="dots" id="dots"></div>
+            <h3 id="st-title" style="margin-top: 12px"></h3>
+            <p class="file" id="st-file"></p>
+            <p id="st-text"></p>
+            <div class="out" id="st-out"></div>
+            <div class="ctl">
+              <button id="prev">Previous</button>
+              <button id="next" class="pri">Next</button>
+              <span id="st-count" class="file"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="redquiz">
+      <div class="wrap">
+        <h2>Right red or wrong red?</h2>
+        <p>
+          The suite is red today on purpose. Read each failure message and decide: is the API
+          falling short (right reason, fix the API), or is the test or harness broken (wrong reason,
+          fix the test)?
+        </p>
+        <p class="score" id="qscore">0 of 9 answered</p>
+        <div class="quiz" id="quiz"></div>
+      </div>
+    </section>
+
+    <section class="band" id="cards" style="background: var(--soft)">
+      <div class="wrap">
+        <h2>Flashcards</h2>
+        <div class="tabs" role="group" aria-label="Card set">
+          <button data-f="all" aria-pressed="true">All</button>
+          <button data-f="auto" aria-pressed="false">How it works</button>
+          <button data-f="senior" aria-pressed="false">Why it is built this way</button>
+        </div>
+        <div class="meter"><i id="meter" style="width: 0%"></i></div>
+        <p class="file" id="cprog"></p>
+        <button class="card" id="card" aria-live="polite"></button>
+        <div class="ctl">
+          <button id="again">Again</button>
+          <button id="gotit" class="pri">Got it</button>
+          <button id="shuffle">Shuffle</button>
+          <button id="reset">Reset progress</button>
+        </div>
+        <p class="file">Tap the card to see the answer. Progress is kept in this browser only.</p>
+      </div>
+    </section>
+
+    <footer class="band">
+      <div class="wrap">
+        Part of the repository guide in <code>docs/guide/</code>. Every number on this page comes
+        from an actual run of the suite.
+      </div>
+    </footer>
+
+    <script>
+      {
+        const LINES = {
+          red: { name: 'What the API must do', color: 'var(--red)', hex: '#e6261f' },
+          blue: { name: 'One scenario runs', color: 'var(--blue)', hex: '#0a5cff' },
+          green: { name: 'Keeping the fake honest', color: 'var(--green)', hex: '#00a05a' },
+          amber: { name: 'Testing the tests', color: 'var(--amber)', hex: '#ffb400' },
+        };
+        const X = [110, 300, 490, 680, 870];
+        const Y = { red: 80, blue: 200, green: 320, amber: 440 };
+
+        const S = [
+          {
+            id: 'decisions',
+            line: 'red',
+            i: 0,
+            name: 'Decisions',
+            what: '21 questions the ticket left open (Q1–Q21), each with a decision, the reason, the rejected alternative and live evidence.',
+            why: 'A ticket never says everything: ten Londons, which 7 days, what if only the sea forecast fails. Unanswered questions become bugs or arguments later.',
+            without: 'Scenarios encode guesses nobody can see, and every review re-argues them.',
+            where: 'docs/decisions.md',
+            say: 'Every ambiguity became a numbered decision with evidence; product questions are tagged @assumption so they are easy to find and overturn.',
+            auto: 'When a scenario surprises you, look up its @Q tag in decisions.md before changing it.',
+            senior:
+              'This is example mapping written down. The @assumption scenarios are the agenda for a 30-minute product conversation.',
+          },
+          {
+            id: 'contract',
+            line: 'red',
+            i: 1,
+            name: 'Contract',
+            what: 'OpenAPI 3.1: 4 endpoints, every status, every body as JSON Schema; errors as RFC 9457 problems; 300 Multiple Choices for ambiguous names.',
+            why: 'Scenarios say what must happen; the contract says exactly what it looks like. It is also the agreement with the front end.',
+            without: 'Each developer invents a shape; the front end finds out at integration.',
+            where: 'contract/openapi.yaml · src/contract/validator.ts',
+            say: 'The contract is the single source of truth for shapes; the scenarios are the single source of truth for behaviour.',
+            auto: 'Types are generated from it (npm run gen:types), so a step that disagrees with the contract fails to compile. "The response matches the API contract" validates real responses with Ajv.',
+            senior:
+              'Some rules live only in the schema, e.g. unknown suitability ⇔ null score. Between this API and its front end, consumer-driven contracts (Pact) fit; for Open-Meteo they do not.',
+          },
+          {
+            id: 'scenarios',
+            line: 'red',
+            i: 2,
+            name: 'Scenarios',
+            what: '44 Gherkin scenarios in 6 feature files, 68 tests after outlines expand; tagged @AC1–@AC5 and @Q<n>.',
+            why: 'A specification product owners can read and machines can run.',
+            without: 'Requirements live in people’s heads.',
+            where: 'features/*.feature',
+            say: 'Scenarios state what any correct implementation must do, with clear examples and relationships instead of exact numbers.',
+            auto: 'Write declaratively ("I request the rankings for Chamonix"), choose examples far from thresholds, reuse existing steps.',
+            senior:
+              'Metamorphic pairs ("more snow never makes skiing worse") solve the oracle problem for a formula nobody has written yet.',
+          },
+          {
+            id: 'bddgen',
+            line: 'red',
+            i: 3,
+            name: 'bddgen',
+            what: 'playwright-bdd’s generator: turns each scenario into an ordinary Playwright test in .features-gen/.',
+            why: 'One runner for everything (unit, fidelity, scenarios, drift), with fixtures, projects and soft assertions.',
+            without: 'A second runner, and a typo in a scenario could silently skip a check.',
+            where: '.features-gen/ (generated, never committed)',
+            say: 'bddgen refuses to generate when a line matches no step or two steps, so a scenario can never silently go unchecked.',
+            auto: 'Open one generated file and read it line by line: Background becomes beforeEach, each step becomes await Given(…, { fixtures }).',
+            senior:
+              'Same Gherkin and Cucumber reports as Cucumber.js, so the feature files stay portable.',
+          },
+          {
+            id: 'steps',
+            line: 'red',
+            i: 4,
+            name: 'Steps',
+            what: '55 step definitions: 10 Given, 6 When, 39 Then, with parameter types {activity}, {band}, {day}, {code}.',
+            why: 'The code behind each English line.',
+            without: 'The scenarios are just documentation.',
+            where: 'src/steps/*.steps.ts · src/steps/parameters.ts',
+            say: 'Given steps set up, When steps record, Then steps judge, with messages that read as requirements.',
+            auto: 'npx bddgen export lists all 55 patterns. The first argument must be a destructuring pattern, even ({}) for none.',
+            senior:
+              'The step vocabulary is a shared language; review it like an API to stop near-duplicates as the team grows.',
+          },
+
+          {
+            id: 'fixtures',
+            line: 'blue',
+            i: 4,
+            name: 'Fixtures',
+            what: 'simulator (once per worker), freshSimulator (auto: reset before, gap check after), world (this scenario’s notebook), api (the client).',
+            why: 'Every scenario starts clean and is checked afterwards for anything the simulator does not model.',
+            without: 'Weather leaks between scenarios; unmodelled requests hide.',
+            where: 'src/fixtures.ts',
+            say: 'Fixtures give each scenario a clean simulator and its own notebook, and check afterwards that nothing unmodelled was asked.',
+            auto: 'freshSimulator must stay auto: fixtures are lazy, and a reset that ran late would wipe the Background.',
+            senior:
+              'workers: 1 because one simulator serves one fixed port that the API is configured with. Scaling path: a simulator and an API per worker.',
+          },
+          {
+            id: 'given',
+            line: 'blue',
+            i: 3,
+            name: 'Given',
+            what: 'Programs the simulator: real places from GeoNames, weather facts from a table, faults on demand.',
+            why: 'Each scenario controls the world exactly.',
+            without: 'Tests depend on today’s real weather.',
+            where: 'src/steps/given.steps.ts · src/builders/',
+            say: 'A Given fails only when the scenario contradicts reality, never because of the API.',
+            auto: 'The forecast table is strict: unknown key, wrong unit ("30 mm" of snow) or a repeated key fails the step with a clear message.',
+            senior:
+              'Real place records, not invented ones: the simulator serves exactly what Open-Meteo would.',
+          },
+          {
+            id: 'when',
+            line: 'blue',
+            i: 2,
+            name: 'When',
+            what: 'Calls the API through the client and records the outcome: a response, or a transport error. Never asserts, never throws.',
+            why: 'If the When threw on "connection refused", every Then would be skipped and the requirements would vanish from the report.',
+            without: 'The red state says only ECONNREFUSED.',
+            where: 'src/steps/when.steps.ts · src/client/api-client.ts',
+            say: 'When steps record; Then steps judge.',
+            auto: 'The client never follows redirects (300 is an answer) and never fails on status codes.',
+            senior:
+              'This single rule is what turns "the suite is red" into a readable to-do list for developers.',
+          },
+          {
+            id: 'then',
+            line: 'blue',
+            i: 1,
+            name: 'Then',
+            what: 'Judges the recorded outcome with expect.soft and an intent message: Expected … but ….',
+            why: 'Soft assertions report every unmet requirement, not just the first.',
+            without: 'One failure per scenario, the rest hidden.',
+            where: 'src/steps/then-*.steps.ts · src/assertions/outcome.ts',
+            say: 'Every failure message is a requirement in business words, followed by what actually happened.',
+            auto: 'Checks that something did not happen ("Open-Meteo was not asked") first require an answer, or they pass vacuously with no API.',
+            senior:
+              'Never exact scores or English wording: bands, relative order and reason codes keep the suite stable through reasonable changes.',
+          },
+          {
+            id: 'verdict',
+            line: 'blue',
+            i: 0,
+            name: 'Verdict',
+            what: 'Green, red for the right reason, or red for the wrong reason.',
+            why: 'Red is expected today; what matters is which red.',
+            without: 'A broken test hides among 66 expected failures.',
+            where: 'reports/ · scripts/spec-status.mjs',
+            say: 'Right red means fix the API; wrong red means fix the test.',
+            auto: 'If a message does not start with "Expected", it is not an unmet requirement: look at the harness.',
+            senior: 'The per-AC table in CI is the team’s progress report as the API gets built.',
+          },
+
+          {
+            id: 'real',
+            line: 'green',
+            i: 0,
+            name: 'Real Open-Meteo',
+            what: 'The free weather service: geocoding, forecast and marine APIs.',
+            why: 'The truth the simulator must imitate.',
+            without: '—',
+            where: 'test/support/open-meteo-cases.ts (REAL_BASE_URL)',
+            say: 'We never test against it in the gating suite: its weather cannot be controlled and it can be down.',
+            auto: 'Only the record, drift and live runs touch it.',
+            senior:
+              'Licensing matters: the free tier is non-commercial and the data needs CC BY attribution (Q18).',
+          },
+          {
+            id: 'recordings',
+            line: 'green',
+            i: 1,
+            name: 'Recordings',
+            what: '21 golden files: real requests and responses, plus real place records.',
+            why: 'A fixed, reviewable truth to compare the simulator with.',
+            without: 'Nobody can say what the real service actually does.',
+            where: 'recordings/open-meteo/',
+            say: 'Recordings are the truth; everything else is checked against them.',
+            auto: 'npm run record:open-meteo re-records; review the diff like code.',
+            senior:
+              'Values that change every call are normalised to their type; dates and offsets are checked separately against the clock.',
+          },
+          {
+            id: 'fidelity',
+            line: 'green',
+            i: 2,
+            name: 'Fidelity',
+            what: '21 tests: the simulator must give the same normalised answer as each recording.',
+            why: 'Keeps the simulator honest on every change.',
+            without: 'The simulator slowly turns into fiction and tests pass against a liar.',
+            where: 'test/fidelity/simulator-vs-recordings.spec.ts',
+            say: 'Fidelity keeps the simulator true to the recordings on every change.',
+            auto: 'To teach the simulator something: record it, watch fidelity fail, implement until green. TDD for the fake.',
+            senior: 'Deterministic and fast, so it gates every merge.',
+          },
+          {
+            id: 'simulator',
+            line: 'green',
+            i: 3,
+            name: 'Simulator',
+            what: 'A fake Open-Meteo on one port (Mockttp): computes answers for any valid request, with faults and a request journal.',
+            why: 'Tests control the weather without dictating how the API asks for it.',
+            without:
+              'Stubs fail correct implementations that ask slightly differently; the real service cannot snow on demand.',
+            where: 'src/simulator/',
+            say: 'It behaves like Open-Meteo for any valid request, and anything it does not model fails loudly instead of guessing.',
+            auto: 'Unknown parameter → 501 plus a recorded gap → the test fails and attaches simulator-gaps.json.',
+            senior:
+              'Simulator, not stub or mock: more effort, but it never fails a correct API, and it reproduces real traps (GMT default, snow depth in metres).',
+          },
+          {
+            id: 'drift',
+            line: 'green',
+            i: 4,
+            name: 'Drift',
+            what: '23 nightly checks: does the real Open-Meteo still answer as recorded? Plus two probes of behaviour we deliberately do not copy.',
+            why: 'Recordings go stale silently.',
+            without: 'Nobody notices Open-Meteo changing.',
+            where: 'test/upstream/drift.spec.ts · .github/workflows/upstream-drift.yml',
+            say: 'Drift keeps the recordings true to Open-Meteo, and it alerts instead of blocking.',
+            auto: '"Did not answer within 10 s" means an outage or network problem: rerun before re-recording.',
+            senior:
+              'On the first GitHub run two probes hung from GitHub’s network only. Because drift alerts, nobody was blocked: the textbook case for alert, not gate.',
+          },
+
+          {
+            id: 'unit',
+            line: 'amber',
+            i: 4,
+            name: 'Unit tests',
+            what: '74 tests of the harness itself: builders, simulator rules, client, contract validator, feature-file scan.',
+            why: 'The test code is code; it gets tests.',
+            without: 'A harness bug looks like an API bug.',
+            where: 'test/unit/',
+            say: 'The harness is tested like production code.',
+            auto: 'The feature-file scan checks every place a scenario names exists, with the claimed coast and time zone.',
+            senior:
+              'It caught a real-data surprise early: GeoNames has no country field for American Samoa.',
+          },
+          {
+            id: 'reference',
+            line: 'amber',
+            i: 3,
+            name: 'Reference API',
+            what: 'A small, correct, test-only implementation. Not the product.',
+            why: 'Proves the scenarios can be satisfied: all 66 pass against it.',
+            without: 'A step that can never pass would stay red forever, unnoticed.',
+            where: 'src/reference-api/',
+            say: 'A green run against a reference proves the tests can pass.',
+            auto: 'npm run test:reference. A new scenario must go green here first.',
+            senior:
+              'Weak spot, said honestly: written by the same people as the steps. The real API, built by others, is the independent check.',
+          },
+          {
+            id: 'mutants',
+            line: 'amber',
+            i: 2,
+            name: 'Mutants',
+            what: '11 realistic bugs planted in the reference one at a time: UTC dates, 6 days, thunderstorms ignored, guessing the first London…',
+            why: 'Proves the scenarios can tell right from wrong.',
+            without: 'A green suite might be green because it checks nothing.',
+            where: 'MUTANTS in src/reference-api/server.ts · scripts/kill-mutants.mjs',
+            say: 'Each planted bug must make the scenario expected to catch it fail: 11 of 11.',
+            auto: 'npm run test:mutants <name>. A survivor means a spec hole or a mutant that never changed behaviour.',
+            senior:
+              'A survivor found a real hole (marine data joined by date in GMT); one line in the spec closed it.',
+          },
+          {
+            id: 'gate',
+            line: 'amber',
+            i: 1,
+            name: 'Spec gate',
+            what: 'Reads the Cucumber JSON and fails CI on any red for the wrong reason, or a missing or partial report.',
+            why: 'Red is expected; the wrong kind of red must not hide in it.',
+            without: 'A broken Given among 66 expected failures goes unseen.',
+            where: 'scripts/spec-status.mjs',
+            say: 'Red is expected; the gate makes sure it is never red for the wrong reason.',
+            auto: 'Proven with six planted faults, and a fully green run passes it.',
+            senior:
+              'It reads every error header, because overflow soft-assertion errors land on a hidden After hook.',
+          },
+          {
+            id: 'ci',
+            line: 'amber',
+            i: 0,
+            name: 'CI',
+            what: 'ci.yml: checks, tests-of-tests and spec jobs on every change (gates). upstream-drift.yml: nightly, opens an issue (alert).',
+            why: 'Checks that are optional rot.',
+            without: 'Nobody runs the slow parts.',
+            where: '.github/workflows/',
+            say: 'Deterministic checks gate every merge; the only check that depends on the internet raises an alert instead.',
+            auto: 'Never pass --reporter in CI: it replaces the configured reporters and the gate reads a stale report.',
+            senior:
+              'Actions pinned to commit SHAs, least privilege, rehearsed in a clean clone, which found a real lint bug before the first push.',
+          },
+        ];
+
+        const FIGS = [
+          ['44', 'Gherkin scenarios'],
+          ['68', 'tests after expansion'],
+          ['55', 'step definitions'],
+          ['21', 'decisions with evidence'],
+          ['74', 'harness unit tests'],
+          ['21', 'fidelity checks'],
+          ['23', 'nightly drift checks'],
+          ['11 / 11', 'planted bugs caught'],
+          ['6 / 6', 'gate faults caught'],
+          ['1,320', 'repeat runs, 0 flakes'],
+        ];
+
+        const LEVELS = [
+          {
+            n: 0,
+            t: 'The story',
+            f: '0-the-story.md',
+            p: 'What is this, in one minute?',
+            b: [
+              'The API does not exist yet; the tests describe it and fail until it is built.',
+              'Every failure is a requirement: "Expected skiing today to be at least good, but no response was received".',
+              'A simulator plays Open-Meteo so each scenario controls the weather.',
+              'The tests are tested: green against a reference API, and 11 planted bugs caught.',
+            ],
+          },
+          {
+            n: 1,
+            t: 'The big picture',
+            f: '1-the-big-picture.md',
+            p: 'What are the moving parts, and why does each exist?',
+            b: [
+              'Specification: contract, decisions, scenarios.',
+              'Harness: bddgen, steps, client, validator.',
+              'World: the API under test and the simulator; the real Open-Meteo only for recording and drift.',
+              'Trust: recordings, reference API, mutants, gate.',
+              'Seven Playwright projects: unit, fidelity, spec, reference, live, drift, record.',
+            ],
+          },
+          {
+            n: 2,
+            t: 'One scenario',
+            f: '2-one-scenario-end-to-end.md',
+            p: 'What happens when one scenario runs?',
+            b: [
+              'Given programs the simulator; When records; Then judges with expect.soft.',
+              'Today the When records "connection refused" and the Then steps state the requirements.',
+              'Right red: fix the API. Wrong red (a Given, a TypeError, a gap, a timeout): fix the test.',
+              'Tomorrow the same scenario verifies the real API without changing a line.',
+            ],
+          },
+          {
+            n: 3,
+            t: 'The parts in depth',
+            f: '3-the-parts-in-depth.md',
+            p: 'How does each part work, and what goes wrong without it?',
+            b: [
+              'Contract and decisions; Gherkin design rules (declarative, far from thresholds, metamorphic, complementary time zones).',
+              'Fixtures and scopes; parameter types; the vacuous-pass guard; AC3 via the request journal.',
+              'Simulator vs stub vs mock; fail loudly on gaps; faults; journal.',
+              'Recordings, fidelity and drift; reference, mutants, gate; CI.',
+            ],
+          },
+          {
+            n: 4,
+            t: 'Code walk-through',
+            f: '4-code-walkthrough.md',
+            p: 'Which file, which line, does what?',
+            b: [
+              'The generated test file, read line by line.',
+              'The fixtures, then each step’s definition, builder and simulator call.',
+              'Inside the simulator: local-date keying, companions, units.',
+              'The Then check, the soft assertion, and the teardown gap check.',
+            ],
+          },
+        ];
+
+        const GHERKIN = [
+          'Background:',
+          '  Given "Chamonix" is an inland town',
+          'Scenario: Heavy fresh snow at freezing temperatures is good for skiing',
+          '  Given the forecast for today is:',
+          '    | fresh snow  | 30 cm  |',
+          '    | temperature | -4 °C  |',
+          '    | snow cover  | 120 cm |',
+          '  When I request the activity rankings for "Chamonix"',
+          '  Then skiing is at least good today',
+          '  And skiing is explained by HEAVY_SNOWFALL today',
+        ];
+
+        const STEPS = [
+          {
+            hl: [2],
+            t: 'bddgen writes a Playwright test',
+            f: '.features-gen/features/ranking_rules.feature.spec.js',
+            x: 'The scenario becomes test(...) with tags @stubbed @AC4. The Background becomes beforeEach. Each line becomes await Given/When/Then(text, data, fixtures).',
+            today: 'Generated. If a line matched no step, or two, generation would stop here.',
+            api: 'Same: nothing changes when the API exists.',
+            ok: true,
+          },
+          {
+            hl: [2],
+            t: 'Fixtures prepare a clean world',
+            f: 'src/fixtures.ts',
+            x: 'freshSimulator (auto) resets the simulator. world is a new notebook. The worker-scoped simulator is already listening on port 8089.',
+            today:
+              'apiUnderTest printed once: "Activity Ranking API not reachable … the expected spec-first red state".',
+            api: 'The health check gets 200; no banner.',
+            ok: true,
+          },
+          {
+            hl: [0, 1],
+            t: 'Given "Chamonix" is an inland town',
+            f: 'src/steps/given.steps.ts · src/builders/places.ts',
+            x: 'Loads the real GeoNames record (id 3027301, Europe/Paris), checks it is really inland, adds it to the simulator and remembers it as the current place.',
+            today: 'Passes: it never touches the API.',
+            api: 'Passes.',
+            ok: true,
+          },
+          {
+            hl: [3, 4, 5, 6],
+            t: 'Given the forecast for today is:',
+            f: 'src/builders/forecast-table.ts · simulator.setWeather',
+            x: '"today" becomes day 1 ({day} parameter type). The table becomes facts: 30 cm fresh snow, -4 °C, 120 cm cover. The simulator stores them; the world keeps the words for failure messages.',
+            today: 'Passes.',
+            api: 'Passes.',
+            ok: true,
+          },
+          {
+            hl: [7],
+            t: 'When I request the activity rankings',
+            f: 'src/steps/when.steps.ts · src/client/api-client.ts',
+            x: 'GET /v1/locations/3027301/activity-rankings. The client records a response or a transport error, with send and answer times. It never throws.',
+            today:
+              'outcome = transport-error: connect ECONNREFUSED 127.0.0.1:3000. The step passes: its job was to try and record.',
+            api: 'The API calls the simulator: /v1/get?id=3027301, /v1/forecast and /v1/marine with timezone=auto. outcome = 200 with 7 days × 4 activities.',
+            ok: true,
+          },
+          {
+            hl: [7],
+            t: 'Inside the simulator',
+            f: 'src/simulator/forecast.ts · weather.ts · time.ts',
+            x: 'Day 1 is today in Europe/Paris. 30 cm of snow implies weather code 75; snowfall is returned in cm, snow depth in metres (1.2), exactly like Open-Meteo.',
+            today: 'Not reached: nothing called it.',
+            api: 'Answers 200. An unmodelled parameter would get 501 and be recorded as a gap.',
+            ok: true,
+          },
+          {
+            hl: [8],
+            t: 'Then skiing is at least good today',
+            f: 'src/steps/then-rankings.steps.ts · src/assertions/outcome.ts',
+            x: 'Builds the intent "Expected SKIING today (given: …) to be at least good", finds SKIING on day 1, compares bands (excellent, good, fair, poor, unsuitable), asserts with expect.soft.',
+            today:
+              'Expected SKIING today (given: fresh snow 30 cm, temperature -4 °C, snow cover 120 cm) to be at least good, but no response was received (connect ECONNREFUSED 127.0.0.1:3000)',
+            api: 'Passes if skiing is good or excellent. Otherwise: "… to be at least good, but it is fair (score 52, reasons LIGHT_SNOWFALL)".',
+            ok: false,
+          },
+          {
+            hl: [9],
+            t: 'And skiing is explained by HEAVY_SNOWFALL',
+            f: 'src/steps/then-rankings.steps.ts',
+            x: 'Still runs, because the previous failure was soft. Checks the reason code, never the English message.',
+            today:
+              'Expected SKIING today (given: …) to be explained by HEAVY_SNOWFALL, but no response was received (…)',
+            api: 'Passes if HEAVY_SNOWFALL is among the reasons.',
+            ok: false,
+          },
+          {
+            hl: [],
+            t: 'Teardown and the verdict',
+            f: 'src/fixtures.ts · scripts/spec-status.mjs',
+            x: 'freshSimulator checks for gaps. Later the gate reads the report: did any Given or When fail? Is every error an "Expected …" message?',
+            today:
+              'Red for the right reason: both failures are unmet requirements. The gate passes.',
+            api: 'Green when the API behaves; otherwise red with a precise message.',
+            ok: false,
+          },
+        ];
+
+        const QUIZ = [
+          [
+            'Expected SKIING today (given: fresh snow 30 cm, temperature -4 °C) to be at least good, but no response was received (connect ECONNREFUSED 127.0.0.1:3000)',
+            true,
+            'An unmet requirement: the API does not exist yet. This is the meaningful red state.',
+          ],
+          [
+            'Given step ""Newquay" is an inland town" failed: Error: Newquay is on the coast',
+            false,
+            'A Given failed: the scenario contradicts real geography. Fix the scenario.',
+          ],
+          [
+            'Expected SURFING on day 3 to be unknown, but it is poor (score 25, reasons SMALL_WAVES)',
+            true,
+            'The API answered, but not as specified (degraded mode). Fix the API.',
+          ],
+          [
+            "TypeError: Cannot read properties of undefined (reading 'length')",
+            false,
+            'A bug in a step. Fix the test code.',
+          ],
+          [
+            'The Open-Meteo simulator was asked for something it does not model: forecast: parameter hourly=temperature_2m is not modelled',
+            false,
+            'Not an unmet expectation: the simulator cannot answer. Extend it through the fidelity loop, or question why the API asks for hourly data.',
+          ],
+          [
+            'Expected the API to answer without calling Open-Meteo, which cannot be confirmed: no response was received (connect ECONNREFUSED …)',
+            true,
+            'The vacuous-pass guard at work: a "nothing was called" check refuses to pass when nothing ran.',
+          ],
+          [
+            'Error: expect(received).toBe(expected)',
+            false,
+            'An assertion without an intent message. The gate rejects it: every failure must say what was expected.',
+          ],
+          [
+            'Test timeout of 30000ms exceeded.',
+            false,
+            'A hang is never a requirement. Find what blocked.',
+          ],
+          [
+            'Expected a problem response: HTTP 504, application/problem+json, code UPSTREAM_TIMEOUT, but the API answered HTTP 200 (application/json)',
+            true,
+            'The API answered, wrongly: it hid an upstream timeout behind a 200. Fix the API.',
+          ],
+        ];
+
+        const CARDS = [
+          [
+            'auto',
+            'What does a When step do when the API is down?',
+            'It records the outcome (a transport error) and passes. The Then steps then report every requirement.',
+          ],
+          [
+            'auto',
+            'Why expect.soft instead of expect?',
+            'A normal expect stops at the first failure. Soft assertions record and continue, so every unmet requirement is reported.',
+          ],
+          [
+            'auto',
+            'Name three things that make bddgen refuse to generate.',
+            'A line that matches no step; a line that matches two steps; a step whose first parameter is not a destructuring pattern.',
+          ],
+          [
+            'auto',
+            'Why must freshSimulator be an auto fixture?',
+            'Fixtures are lazy. A reset that ran only when asked for could run after the Background programmed the simulator, and wipe it.',
+          ],
+          [
+            'auto',
+            'What is a simulator gap?',
+            'A request the simulator does not model. It answers 501, records the gap, and the fixture fails the test with simulator-gaps.json attached.',
+          ],
+          [
+            'auto',
+            'How do you run one scenario against the reference API?',
+            'npx playwright test --project=reference -g "part of the title"',
+          ],
+          [
+            'auto',
+            'Why never pass --reporter in CI?',
+            'It replaces the reporters configured in playwright.config.ts, so the Cucumber JSON the gate reads is stale.',
+          ],
+          [
+            'auto',
+            'How do you teach the simulator a new parameter?',
+            'Add a case, record it from the real Open-Meteo, watch fidelity fail, implement until fidelity is green, remove it from NOT_MODELLED.',
+          ],
+          [
+            'auto',
+            'What unit trap does Open-Meteo set for skiing?',
+            'Snowfall is in centimetres, snow depth in metres. The simulator reproduces it.',
+          ],
+          ['auto', 'What does {day} turn "every day" into?', 'The list of day numbers 1 to 7.'],
+          [
+            'auto',
+            'What do sentAt and answeredAt protect against?',
+            'Midnight: "today" may change while the request is in flight, so either date is accepted.',
+          ],
+          [
+            'auto',
+            'Why one worker?',
+            'One simulator on one fixed port, which the API under test is configured with.',
+          ],
+          [
+            'auto',
+            'Why does the client use maxRedirects: 0?',
+            'A 300 Multiple Choices is an answer to inspect, not a redirect to follow.',
+          ],
+          [
+            'auto',
+            'A message does not start with "Expected". What does that tell you?',
+            'It is not an unmet requirement: look at the harness (a step bug, a gap, a timeout).',
+          ],
+          [
+            'auto',
+            'How do you find a "works on my machine" problem before CI?',
+            'Clone into a temp folder, npm ci, npm run check. Generated and ignored files exist only locally.',
+          ],
+          [
+            'senior',
+            'What is the oracle problem, and how is it handled here?',
+            'Not knowing the expected output. Here: clear cases far from thresholds, relative order, metamorphic relations and schema rules, never exact scores.',
+          ],
+          [
+            'senior',
+            'Three ways the tests are shown to be right?',
+            'Green against a reference implementation (can pass); 11 planted bugs caught (can fail); a gate that checks today’s red is the right kind. Plus 74 harness unit tests.',
+          ],
+          [
+            'senior',
+            'Why does drift alert instead of gate?',
+            'It depends on a third party. An outage, or a network problem like the first GitHub run, would block every merge for something nobody can fix.',
+          ],
+          [
+            'senior',
+            'Why a simulator rather than stubs?',
+            'Stubs answer exact requests and fail correct implementations that ask differently. A simulator answers any valid request like Open-Meteo, kept honest by fidelity and drift.',
+          ],
+          [
+            'senior',
+            'Why 300 Multiple Choices and not 409?',
+            'RFC 9110 defines 300 for "several representations, the client chooses". 409 means a conflict with resource state. Guessing gives Ontario the weather for England.',
+          ],
+          [
+            'senior',
+            'What is degraded mode?',
+            'If only the marine forecast fails: 200, surfing unknown with a null score, the other three still ranked. Enforced by a schema rule.',
+          ],
+          [
+            'senior',
+            'Why Apia and Pago Pago?',
+            'UTC+13 and UTC−11: at any hour at least one is on a different date from UTC, so a UTC-dates bug is caught whenever the suite runs.',
+          ],
+          [
+            'senior',
+            'Why bands instead of exact scores?',
+            'The formula is the developers’ choice. Exact scores fail reasonable tuning changes and teach the team to ignore red.',
+          ],
+          [
+            'senior',
+            'Give a metamorphic relation from the suite.',
+            'More fresh snow never makes skiing worse; more rain never makes outdoor sightseeing better.',
+          ],
+          [
+            'senior',
+            'A mutant survives. What next?',
+            'Find out which: a hole in the specification (add the scenario or check) or a mutant that never changed behaviour (fix the mutant). Both happened here.',
+          ],
+          [
+            'senior',
+            'What are @assumption tags for?',
+            'Scenarios that encode product decisions (thunderstorm cap, relative indoor score). They are the agenda for the product owner.',
+          ],
+          [
+            'senior',
+            'Where is the chain of trust weakest?',
+            'The reference API shares understanding with the steps. The real API, written by others, is the independent check.',
+          ],
+          [
+            'senior',
+            'Where would Pact fit?',
+            'Between our own front end and this API. Not for Open-Meteo: a provider must run consumer tests, and Open-Meteo never will.',
+          ],
+          [
+            'senior',
+            'What does the repo hand to developers?',
+            'The contract, the testability requirements (base URLs, CACHE_TTL_SECONDS, UPSTREAM_TIMEOUT_MS, /health, API_BASE_URL) and a red to-do list per AC.',
+          ],
+          [
+            'senior',
+            'Name evidence that changed the design.',
+            'No country field for American Samoa; prefix-of-whole-name matching; snow depth in metres; a fresh clone failing lint; drift probes hanging from GitHub only.',
+          ],
+        ];
+
+        const $ = (id) => document.getElementById(id);
+        let track = 'auto',
+          current = 'steps';
+
+        function drawMap() {
+          const svg = $('svgmap');
+          let h = '';
+          const seg = (y, c) =>
+            `<path d="M${X[0]},${y} H${X[4]}" stroke="${c}" stroke-width="12" stroke-linecap="round" fill="none"/>`;
+          h +=
+            seg(Y.red, LINES.red.hex) +
+            seg(Y.blue, LINES.blue.hex) +
+            seg(Y.green, LINES.green.hex) +
+            seg(Y.amber, LINES.amber.hex);
+          h += `<path d="M${X[4]},${Y.red} H930 A60,60 0 0 1 930,${Y.blue} H${X[4]}" stroke="${LINES.blue.hex}" stroke-width="12" fill="none"/>`;
+          h += `<path d="M${X[0]},${Y.blue} H50 A60,60 0 0 0 50,${Y.green} H${X[0]}" stroke="${LINES.green.hex}" stroke-width="12" fill="none"/>`;
+          h += `<path d="M${X[4]},${Y.green} H930 A60,60 0 0 1 930,${Y.amber} H${X[4]}" stroke="${LINES.amber.hex}" stroke-width="12" fill="none"/>`;
+          for (const k of Object.keys(LINES)) {
+            h += `<text class="ln" x="${X[0]}" y="${Y[k] - 32}" style="fill:${LINES[k].hex}">${LINES[k].name}</text>`;
+          }
+          for (const s of S) {
+            const x = X[s.i],
+              y = Y[s.line];
+            h += `<g class="st${s.id === current ? ' on' : ''}" data-id="${s.id}" tabindex="0" role="button" aria-label="${s.name}" style="color:${LINES[s.line].hex}">
+      <circle cx="${x}" cy="${y}" r="16"/><text x="${x}" y="${y + 44}" text-anchor="middle">${s.name}</text></g>`;
+          }
+          svg.innerHTML = h;
+          const list = $('listmap');
+          list.innerHTML = Object.keys(LINES)
+            .map(
+              (k) =>
+                `<h4><i style="background:${LINES[k].hex}"></i>${LINES[k].name}</h4><div class="row">` +
+                S.filter((s) => s.line === k)
+                  .sort((a, b) => (k === 'blue' || k === 'amber' ? b.i - a.i : a.i - b.i))
+                  .map(
+                    (s) =>
+                      `<button data-id="${s.id}" class="${s.id === current ? 'on' : ''}" style="color:${LINES[k].hex}"><span style="color:var(--ink)">${s.name}</span></button>`,
+                  )
+                  .join('') +
+                '</div>',
+            )
+            .join('');
+        }
+
+        function drawPanel() {
+          const s = S.find((x) => x.id === current),
+            L = LINES[s.line];
+          $('panel').innerHTML =
+            `<span class="tag" style="background:${L.hex};color:${s.line === 'amber' ? '#111' : '#fff'}">${L.name}</span>
+    <h3>${s.name}</h3>
+    <dl><dt>What it is</dt><dd>${s.what}</dd><dt>Why it exists</dt><dd>${s.why}</dd>
+    ${s.without !== '—' ? `<dt>Without it</dt><dd>${s.without}</dd>` : ''}<dt>Where</dt><dd><code>${s.where}</code></dd></dl>
+    <div class="say" style="border-color:${L.hex}">${s.say}</div>
+    <div class="tabs" role="group" aria-label="View">
+      <button data-t="auto" aria-pressed="${track === 'auto'}">How it works</button>
+      <button data-t="senior" aria-pressed="${track === 'senior'}">Why it is built this way</button></div>
+    <p>${track === 'auto' ? s.auto : s.senior}</p>`;
+        }
+
+        function pick(id) {
+          current = id;
+          drawMap();
+          drawPanel();
+        }
+        document.addEventListener('click', (e) => {
+          const st = e.target.closest('[data-id]');
+          if (st) pick(st.dataset.id);
+          const tb = e.target.closest('[data-t]');
+          if (tb) {
+            track = tb.dataset.t;
+            drawPanel();
+          }
+        });
+        $('svgmap').addEventListener('keydown', (e) => {
+          const st = e.target.closest('[data-id]');
+          if (st && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            pick(st.dataset.id);
+          }
+        });
+
+        $('figs').innerHTML = FIGS.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join(
+          '',
+        );
+
+        let lvl = 0;
+        function drawZoom() {
+          $('zl').innerHTML = LEVELS.map(
+            (L) =>
+              `<button data-l="${L.n}" aria-pressed="${L.n === lvl}"><span>${L.n}</span>${L.t}</button>`,
+          ).join('');
+          const L = LEVELS[lvl];
+          $('zc').innerHTML =
+            `<h3>Level ${L.n}: ${L.t}</h3><p><b>${L.p}</b></p><ul>${L.b.map((x) => `<li>${x}</li>`).join('')}</ul><p class="file">Full text: <code>docs/guide/${L.f}</code></p>`;
+        }
+        $('zl').addEventListener('click', (e) => {
+          const b = e.target.closest('[data-l]');
+          if (b) {
+            lvl = +b.dataset.l;
+            drawZoom();
+          }
+        });
+
+        let step = 0,
+          world = 'today';
+        function drawStep() {
+          const s = STEPS[step];
+          $('gh').innerHTML = GHERKIN.map(
+            (g, i) =>
+              `<div class="${s.hl.includes(i) ? 'hl' : ''}">${g.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</div>`,
+          ).join('');
+          $('dots').innerHTML = STEPS.map(
+            (_, i) => `<i class="${i <= step ? 'on' : ''}"></i>`,
+          ).join('');
+          $('st-title').textContent = s.t;
+          $('st-file').textContent = s.f;
+          $('st-text').textContent = s.x;
+          const out = $('st-out');
+          out.textContent = world === 'today' ? s.today : s.api;
+          out.className = 'out ' + (world === 'today' && !s.ok ? 'red' : 'green');
+          $('st-count').textContent = `Step ${step + 1} of ${STEPS.length}`;
+          $('prev').disabled = step === 0;
+          $('next').disabled = step === STEPS.length - 1;
+        }
+        $('prev').addEventListener('click', () => {
+          if (step > 0) {
+            step--;
+            drawStep();
+          }
+        });
+        $('next').addEventListener('click', () => {
+          if (step < STEPS.length - 1) {
+            step++;
+            drawStep();
+          }
+        });
+        for (const [id, w] of [
+          ['w-today', 'today'],
+          ['w-api', 'api'],
+        ]) {
+          $(id).addEventListener('click', () => {
+            world = w;
+            $('w-today').setAttribute('aria-pressed', w === 'today');
+            $('w-api').setAttribute('aria-pressed', w === 'api');
+            drawStep();
+          });
+        }
+        document.addEventListener('keydown', (e) => {
+          if (!$('walk').contains(document.activeElement)) return;
+          if (e.key === 'ArrowRight') $('next').click();
+          if (e.key === 'ArrowLeft') $('prev').click();
+        });
+
+        const answered = {};
+        function drawQuiz() {
+          $('quiz').innerHTML = QUIZ.map(([m, right, why], i) => {
+            const a = answered[i];
+            const cls = a === undefined ? '' : a === right ? 'ok' : 'no';
+            return `<div class="q ${cls}"><div class="msg">${m.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</div>
+      <div class="row"><button data-q="${i}" data-a="1">Right reason: fix the API</button><button data-q="${i}" data-a="0">Wrong reason: fix the test</button></div>
+      ${a === undefined ? '' : `<div class="fb">${a === right ? 'Correct.' : 'Not quite.'} ${why}</div>`}</div>`;
+          }).join('');
+          const n = Object.keys(answered).length,
+            ok = Object.entries(answered).filter(([i, a]) => a === QUIZ[i][1]).length;
+          $('qscore').textContent = n
+            ? `${ok} correct out of ${n} answered (of ${QUIZ.length})`
+            : `0 of ${QUIZ.length} answered`;
+        }
+        $('quiz').addEventListener('click', (e) => {
+          const b = e.target.closest('[data-q]');
+          if (b) {
+            answered[b.dataset.q] = b.dataset.a === '1';
+            drawQuiz();
+          }
+        });
+
+        const KEY = 'spec-explorer-cards-v1';
+        let known = {};
+        try {
+          known = JSON.parse(localStorage.getItem(KEY) || '{}');
+        } catch {
+          known = {};
+        }
+        let filter = 'all',
+          order = CARDS.map((_, i) => i),
+          pos = 0,
+          flipped = false;
+        const deck = () =>
+          order.filter((i) => (filter === 'all' || CARDS[i][0] === filter) && !known[i]);
+        function save() {
+          try {
+            localStorage.setItem(KEY, JSON.stringify(known));
+          } catch {}
+        }
+        function drawCard() {
+          const d = deck(),
+            total = CARDS.filter((c) => filter === 'all' || c[0] === filter).length;
+          const done = total - d.length;
+          $('meter').style.width = (total ? (100 * done) / total : 0) + '%';
+          $('cprog').textContent = `${done} of ${total} known`;
+          const card = $('card');
+          if (!d.length) {
+            card.className = 'card flip';
+            card.innerHTML =
+              '<span class="t">All cards in this set are known.</span><span class="a">Reset progress to go again, or switch the card set.</span>';
+            return;
+          }
+          if (pos >= d.length) pos = 0;
+          const [t, q, a] = CARDS[d[pos]];
+          card.className = 'card' + (flipped ? ' flip' : '');
+          card.innerHTML =
+            `<small>${t === 'auto' ? 'How it works' : 'Why it is built this way'} · ${flipped ? 'answer' : 'question'}</small>` +
+            (flipped
+              ? `<span class="t">${q}</span><span class="a">${a}</span>`
+              : `<span class="t">${q}</span>`);
+        }
+        $('card').addEventListener('click', () => {
+          flipped = !flipped;
+          drawCard();
+        });
+        $('gotit').addEventListener('click', () => {
+          const d = deck();
+          if (d.length) {
+            known[d[pos]] = true;
+            save();
+          }
+          flipped = false;
+          drawCard();
+        });
+        $('again').addEventListener('click', () => {
+          pos++;
+          flipped = false;
+          drawCard();
+        });
+        $('shuffle').addEventListener('click', () => {
+          for (let i = order.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [order[i], order[j]] = [order[j], order[i]];
+          }
+          pos = 0;
+          flipped = false;
+          drawCard();
+        });
+        $('reset').addEventListener('click', () => {
+          known = {};
+          save();
+          pos = 0;
+          flipped = false;
+          drawCard();
+        });
+        for (const b of document.querySelectorAll('[data-f]')) {
+          b.addEventListener('click', () => {
+            filter = b.dataset.f;
+            for (const o of document.querySelectorAll('[data-f]'))
+              o.setAttribute('aria-pressed', o === b);
+            pos = 0;
+            flipped = false;
+            drawCard();
+          });
+        }
+
+        drawMap();
+        drawPanel();
+        drawZoom();
+        drawStep();
+        drawQuiz();
+        drawCard();
+      }
+    </script>
+  </body>
+</html>

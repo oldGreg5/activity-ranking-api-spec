@@ -69,6 +69,7 @@ Feature: The shape of a 7-day activity ranking
     Then the weather data is credited to Open-Meteo
     And the place data is credited to GeoNames
 
+  @Q1
   Scenario: An unknown place is not found
     Given no place has the id 999999999
     When I request the activity rankings for the place with id 999999999
