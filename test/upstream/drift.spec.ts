@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type APIRequestContext, type APIResponse } from '@playwright/test';
 import { expectDatesAndOffset, normalise, readGolden } from '../support/golden';
 import { REAL_BASE_URL, UPSTREAM_CASES, caseUrl } from '../support/open-meteo-cases';
 
@@ -10,14 +10,44 @@ import { REAL_BASE_URL, UPSTREAM_CASES, caseUrl } from '../support/open-meteo-ca
  * if its behaviour changed. The fidelity tests then hold the simulator to the new recording.
  */
 
+/** Well inside the 30 s test timeout, so a hang is reported as what it is. */
+const UPSTREAM_TIMEOUT_MS = 10_000;
+
+/**
+ * GET from the real Open-Meteo. If it does not answer in time, fail with a message that says so:
+ * that is an outage or a network problem, not a behaviour change, and the alert says to rerun.
+ * (Without this, the test timeout fires first and reports only "Request context disposed".)
+ */
+async function getReal(
+  request: APIRequestContext,
+  url: string,
+  params?: Record<string, string | number>,
+): Promise<APIResponse> {
+  try {
+    return await request.get(url, {
+      params,
+      failOnStatusCode: false,
+      timeout: UPSTREAM_TIMEOUT_MS,
+    });
+  } catch (error) {
+    const reason = error instanceof Error ? error.message.split('\n')[0] : String(error);
+    throw new Error(
+      `Open-Meteo did not answer within ${UPSTREAM_TIMEOUT_MS / 1000} s: an outage or network ` +
+        `problem, not a behaviour change. Rerun before re-recording.\n  ${url}\n  (${reason})`,
+      { cause: error },
+    );
+  }
+}
+
 for (const upstreamCase of UPSTREAM_CASES) {
   test(`Open-Meteo still behaves as recorded: ${upstreamCase.id}`, async ({ request }) => {
     test.info().annotations.push({ type: 'behaviour', description: upstreamCase.behaviour });
     const golden = readGolden(upstreamCase.id);
     const before = new Date();
-    const response = await request.get(caseUrl(REAL_BASE_URL[upstreamCase.service], upstreamCase), {
-      failOnStatusCode: false,
-    });
+    const response = await getReal(
+      request,
+      caseUrl(REAL_BASE_URL[upstreamCase.service], upstreamCase),
+    );
     const after = new Date();
     const body: unknown = await response.json();
 
@@ -30,12 +60,10 @@ for (const upstreamCase of UPSTREAM_CASES) {
 
 /** Behaviour the simulator deliberately does NOT copy, watched so we know if it changes. */
 test.describe('matching behaviour the simulator does not model', () => {
-  const search = async (
-    request: import('@playwright/test').APIRequestContext,
-    name: string,
-  ): Promise<string[]> => {
-    const response = await request.get(`${REAL_BASE_URL.geocoding}/v1/search`, {
-      params: { name, count: 5 },
+  const search = async (request: APIRequestContext, name: string): Promise<string[]> => {
+    const response = await getReal(request, `${REAL_BASE_URL.geocoding}/v1/search`, {
+      name,
+      count: 5,
     });
     const body = (await response.json()) as { results?: { name: string }[] };
     return (body.results ?? []).map((result) => result.name);
