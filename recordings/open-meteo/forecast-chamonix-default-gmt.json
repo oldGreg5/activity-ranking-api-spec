@@ -1,0 +1,53 @@
+{
+  "case": "forecast-chamonix-default-gmt",
+  "recordedAt": "2026-12-15T12:54:28.226Z",
+  "request": {
+    "url": "https://api.open-meteo.com/v1/forecast?latitude=45.92375&longitude=6.86933&daily=weather_code%2Csnowfall_sum"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "latitude": 45.920174,
+      "longitude": 6.856599,
+      "generationtime_ms": 0.21922588348388672,
+      "utc_offset_seconds": 0,
+      "timezone": "GMT",
+      "timezone_abbreviation": "GMT",
+      "elevation": 1041,
+      "daily_units": {
+        "time": "iso8601",
+        "weather_code": "wmo code",
+        "snowfall_sum": "cm"
+      },
+      "daily": {
+        "time": [
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "weather_code": [
+          3,
+          45,
+          45,
+          3,
+          61,
+          71,
+          77
+        ],
+        "snowfall_sum": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.11,
+          0
+        ]
+      }
+    }
+  }
+}

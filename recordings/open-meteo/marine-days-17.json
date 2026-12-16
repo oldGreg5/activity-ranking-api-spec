@@ -1,0 +1,14 @@
+{
+  "case": "marine-days-17",
+  "recordedAt": "2026-12-15T12:54:29.760Z",
+  "request": {
+    "url": "https://marine-api.open-meteo.com/v1/marine?latitude=50.41557&longitude=-5.07319&daily=wave_height_max&forecast_days=17"
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "error": true,
+      "reason": "Forecast days is invalid. Allowed range 0 to 16. Given 17."
+    }
+  }
+}

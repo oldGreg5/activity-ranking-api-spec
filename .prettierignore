@@ -1,0 +1,9 @@
+node_modules/
+.features-gen/
+*.generated.ts
+reports/
+test-results/
+playwright-report/
+package-lock.json
+# Golden files are real Open-Meteo responses: keep them byte-for-byte as recorded.
+recordings/

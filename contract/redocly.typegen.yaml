@@ -1,0 +1,6 @@
+# Used only by openapi-typescript (npm run gen:types). It reads Redocly config but not the lint
+# ignore file, so it gets a minimal ruleset; the real contract lint is `npm run lint:contract`.
+extends:
+  - minimal
+rules:
+  no-invalid-media-type-examples: off # checked by lint:contract with the right options

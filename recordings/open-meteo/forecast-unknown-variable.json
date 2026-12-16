@@ -1,0 +1,14 @@
+{
+  "case": "forecast-unknown-variable",
+  "recordedAt": "2026-12-15T12:54:29.002Z",
+  "request": {
+    "url": "https://api.open-meteo.com/v1/forecast?latitude=45.92375&longitude=6.86933&daily=foo_bar"
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "error": true,
+      "reason": "Invalid value: Cannot initialize ForecastVariableDaily from invalid String value foo_bar"
+    }
+  }
+}

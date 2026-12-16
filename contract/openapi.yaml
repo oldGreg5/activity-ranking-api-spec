@@ -1,0 +1,911 @@
+openapi: 3.1.0
+info:
+  title: Activity Ranking API
+  version: 0.1.0
+  summary: Ranks activities for the next 7 days at a city or town, based on the weather forecast.
+  description: |
+    Given a city or town, returns how suitable each of four activities (skiing, surfing,
+    outdoor sightseeing, indoor sightseeing) is on each of the next 7 days, with the reasons.
+
+    This contract was written **before the implementation** (spec-first). It is the single
+    source of truth for the BDD scenarios in `features/`. Every design decision and the
+    alternative rejected is recorded in `docs/decisions.md` (referenced below as Q1…Q21).
+
+    Weather and location data come from Open-Meteo (https://open-meteo.com/), which uses
+    GeoNames for locations. Both are licensed CC BY 4.0, so responses carry `attributions`.
+
+    Conventions:
+    - Dates are calendar dates **in the location's own timezone** (Q6).
+    - Errors use RFC 9457 Problem Details (`application/problem+json`) with a `code` (Q20).
+    - Clients must display `reasons[].message` and must tolerate reason codes they do not
+      know; new codes may be added in a minor version (Q5).
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: http://127.0.0.1:3000
+    description: Local instance (the test suite's default `API_BASE_URL`)
+security: []
+tags:
+  - name: Locations
+    description: Find cities and towns by full or partial name (typeahead).
+  - name: Rankings
+    description: Seven-day activity rankings for a location.
+  - name: Health
+    description: Readiness probe.
+
+paths:
+  /health:
+    get:
+      tags: [Health]
+      operationId: getHealth
+      summary: Readiness probe
+      description: Returns 200 when the API is ready to serve requests. Does not call Open-Meteo.
+      responses:
+        '200':
+          description: The API is ready.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+              example:
+                status: ok
+        '503':
+          $ref: '#/components/responses/NotReady'
+
+  /v1/locations:
+    get:
+      tags: [Locations]
+      operationId: searchLocations
+      summary: Search cities and towns by full or partial name
+      description: |
+        Typeahead search (AC1, AC2). A place is found when its name **starts with** the query,
+        as in Open-Meteo's geocoding: `Lond` matches London and Londrina. Open-Meteo may also
+        return some other places (e.g. via alternate names); these are passed through, but only
+        prefix matches are promised, and nothing is promised about misspellings (Q17).
+        Only populated places are returned; airports, parks and similar are filtered out (Q16).
+        Results keep the upstream relevance order, which is **not** population order (Q17).
+        No match is a 200 with an empty list, not an error.
+        This endpoint never fetches weather.
+      parameters:
+        - $ref: '#/components/parameters/Query'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Matching places, possibly none.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LocationSearchResponse'
+              examples:
+                partialName:
+                  summary: A partial name returns possible matches
+                  value:
+                    query: lond
+                    results:
+                      - id: 2643743
+                        name: London
+                        region: England
+                        country: United Kingdom
+                        countryCode: GB
+                        displayName: London, England, United Kingdom
+                        latitude: 51.50853
+                        longitude: -0.12574
+                        elevation: 25
+                        timezone: Europe/London
+                        population: 8961989
+                      - id: 6058560
+                        name: London
+                        region: Ontario
+                        country: Canada
+                        countryCode: CA
+                        displayName: London, Ontario, Canada
+                        latitude: 42.98339
+                        longitude: -81.23304
+                        elevation: 252
+                        timezone: America/Toronto
+                        population: 422324
+                    attributions:
+                      - text: Location data by GeoNames
+                        url: https://www.geonames.org/
+                        licence: CC BY 4.0
+                noMatch:
+                  summary: No match is an empty list
+                  value:
+                    query: xyzzyq
+                    results: []
+                    attributions:
+                      - text: Location data by GeoNames
+                        url: https://www.geonames.org/
+                        licence: CC BY 4.0
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '502':
+          $ref: '#/components/responses/UpstreamError'
+        '503':
+          $ref: '#/components/responses/UpstreamRateLimited'
+        '504':
+          $ref: '#/components/responses/UpstreamTimeout'
+
+  /v1/locations/{id}/activity-rankings:
+    get:
+      tags: [Rankings]
+      operationId: getActivityRankingsByLocationId
+      summary: Seven-day activity rankings for a location chosen from search
+      description: |
+        The main flow for a front end: search, let the user pick, then call this with the
+        chosen `id` (Q1). Fetches the 7-day forecast (and marine forecast for surfing) from
+        Open-Meteo for that location (AC3) and ranks every activity on every day (AC4, AC5).
+      parameters:
+        - $ref: '#/components/parameters/LocationId'
+      responses:
+        '200':
+          $ref: '#/components/responses/Rankings'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '404':
+          $ref: '#/components/responses/LocationNotFound'
+        '502':
+          $ref: '#/components/responses/UpstreamError'
+        '503':
+          $ref: '#/components/responses/UpstreamRateLimited'
+        '504':
+          $ref: '#/components/responses/UpstreamTimeout'
+
+  /v1/activity-rankings:
+    get:
+      tags: [Rankings]
+      operationId: getActivityRankingsByCity
+      summary: Seven-day activity rankings for a city or town name
+      description: |
+        Accepts a city or town name directly (AC1). The name is matched the same way as in
+        `GET /v1/locations` (name prefix, populated places only), then (Q2):
+        - exactly one match: **200** with the rankings;
+        - several matches: **300 Multiple Choices** with up to 10 candidates, each with its
+          `rankingsUrl`. There is no preferred choice, so no `Location` header is sent,
+          and browsers' `fetch` hands the 300 to the caller (it is not a redirect status
+          in the Fetch standard);
+        - no match: **404**.
+      parameters:
+        - $ref: '#/components/parameters/City'
+      responses:
+        '200':
+          $ref: '#/components/responses/Rankings'
+        '300':
+          description: The name matches several places. The client should let the user choose.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LocationCandidatesResponse'
+              example:
+                query: London
+                candidates:
+                  - location:
+                      id: 2643743
+                      name: London
+                      region: England
+                      country: United Kingdom
+                      countryCode: GB
+                      displayName: London, England, United Kingdom
+                      latitude: 51.50853
+                      longitude: -0.12574
+                      elevation: 25
+                      timezone: Europe/London
+                      population: 8961989
+                    rankingsUrl: /v1/locations/2643743/activity-rankings
+                  - location:
+                      id: 6058560
+                      name: London
+                      region: Ontario
+                      country: Canada
+                      countryCode: CA
+                      displayName: London, Ontario, Canada
+                      latitude: 42.98339
+                      longitude: -81.23304
+                      elevation: 252
+                      timezone: America/Toronto
+                      population: 422324
+                    rankingsUrl: /v1/locations/6058560/activity-rankings
+                attributions:
+                  - text: Location data by GeoNames
+                    url: https://www.geonames.org/
+                    licence: CC BY 4.0
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '404':
+          $ref: '#/components/responses/LocationNotFound'
+        '502':
+          $ref: '#/components/responses/UpstreamError'
+        '503':
+          $ref: '#/components/responses/UpstreamRateLimited'
+        '504':
+          $ref: '#/components/responses/UpstreamTimeout'
+
+components:
+  parameters:
+    Query:
+      name: query
+      in: query
+      required: true
+      description: |
+        Full or partial place name. Leading and trailing whitespace is trimmed; after
+        trimming it must be 2–100 characters with no control characters (Q14).
+        Everything else is accepted as data: digits (`100 Mile House`), apostrophes
+        (`L’Aquila`, `L'Aquila`), hyphens and non-Latin scripts.
+      schema:
+        type: string
+        minLength: 2
+        maxLength: 100
+      example: lond
+    City:
+      name: city
+      in: query
+      required: true
+      description: City or town name. Same rules as `query` on `GET /v1/locations` (Q14).
+      schema:
+        type: string
+        minLength: 2
+        maxLength: 100
+      example: Chamonix
+    Limit:
+      name: limit
+      in: query
+      required: false
+      description: Maximum number of results (Q17).
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 10
+        default: 5
+    LocationId:
+      name: id
+      in: path
+      required: true
+      description: Location id as returned by `GET /v1/locations` (a GeoNames id).
+      schema:
+        type: integer
+        minimum: 1
+      example: 3027301
+
+  responses:
+    Rankings:
+      description: Rankings for every activity on each of the next 7 local days.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ActivityRankingsResponse'
+          examples:
+            snowyWeekInland:
+              $ref: '#/components/examples/ChamonixRankings'
+    InvalidRequest:
+      description: A parameter is missing or invalid.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            title: Bad Request
+            status: 400
+            detail: 'query must be 2 to 100 characters after trimming whitespace.'
+            code: INVALID_PARAMETER
+            invalidParams:
+              - name: query
+                reason: must be at least 2 characters
+    LocationNotFound:
+      description: |
+        No populated place matches the name, or the id is unknown or is not a populated place
+        (for example an airport's GeoNames id, Q16).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            title: Not Found
+            status: 404
+            detail: No city or town matches "Xyzzyq".
+            code: LOCATION_NOT_FOUND
+    UpstreamError:
+      description: |
+        Open-Meteo failed (5xx) or returned data that is malformed or incomplete, for
+        example fewer than 7 days (Q12). The API never returns a misleading 200.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            title: Bad Gateway
+            status: 502
+            detail: The weather forecast service returned an invalid response.
+            code: UPSTREAM_ERROR
+    UpstreamRateLimited:
+      description: Open-Meteo rate-limited the API (upstream 429). Retry later (Q12, Q21).
+      headers:
+        Retry-After:
+          description: Seconds to wait before retrying.
+          schema:
+            type: integer
+            minimum: 1
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            title: Service Unavailable
+            status: 503
+            detail: The weather service is rate-limiting requests. Try again shortly.
+            code: UPSTREAM_RATE_LIMITED
+    UpstreamTimeout:
+      description: Open-Meteo did not answer within the configured timeout (Q12).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            title: Gateway Timeout
+            status: 504
+            detail: The weather forecast service did not respond in time.
+            code: UPSTREAM_TIMEOUT
+    NotReady:
+      description: The API is not ready yet.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            title: Service Unavailable
+            status: 503
+            detail: Starting up.
+            code: NOT_READY
+
+  schemas:
+    Health:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status:
+          type: string
+          const: ok
+
+    Location:
+      type: object
+      description: A populated place (GeoNames feature class P).
+      additionalProperties: false
+      required: [id, name, country, countryCode, displayName, latitude, longitude, timezone]
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          description: GeoNames id.
+        name:
+          type: string
+          minLength: 1
+        region:
+          type: string
+          description: First-level administrative area (state, region). Absent when unknown.
+        country:
+          type: string
+          minLength: 1
+        countryCode:
+          type: string
+          pattern: '^[A-Z]{2}$'
+          description: ISO 3166-1 alpha-2.
+        displayName:
+          type: string
+          minLength: 1
+          description: Ready to show in a list, e.g. "London, Ontario, Canada". Tells same-named places apart.
+        latitude:
+          type: number
+          minimum: -90
+          maximum: 90
+        longitude:
+          type: number
+          minimum: -180
+          maximum: 180
+        elevation:
+          type: number
+          description: Metres above sea level, when known.
+        timezone:
+          type: string
+          minLength: 1
+          description: IANA timezone, e.g. Europe/Paris.
+        population:
+          type: integer
+          minimum: 0
+          description: When known. Results are not ordered by it.
+
+    LocationSearchResponse:
+      type: object
+      additionalProperties: false
+      required: [query, results, attributions]
+      properties:
+        query:
+          type: string
+          description: The query as used, after trimming.
+        results:
+          type: array
+          maxItems: 10
+          items:
+            $ref: '#/components/schemas/Location'
+        attributions:
+          $ref: '#/components/schemas/Attributions'
+
+    LocationCandidatesResponse:
+      type: object
+      additionalProperties: false
+      required: [query, candidates, attributions]
+      properties:
+        query:
+          type: string
+        candidates:
+          type: array
+          minItems: 2
+          maxItems: 10
+          items:
+            type: object
+            additionalProperties: false
+            required: [location, rankingsUrl]
+            properties:
+              location:
+                $ref: '#/components/schemas/Location'
+              rankingsUrl:
+                type: string
+                format: uri-reference
+                description: Relative URL of this candidate's rankings.
+        attributions:
+          $ref: '#/components/schemas/Attributions'
+
+    ActivityRankingsResponse:
+      type: object
+      additionalProperties: false
+      required: [location, timezone, generatedAt, days, attributions]
+      properties:
+        location:
+          $ref: '#/components/schemas/Location'
+        timezone:
+          type: string
+          description: The timezone the dates are in (the location's own, Q6).
+        generatedAt:
+          type: string
+          format: date-time
+        days:
+          type: array
+          description: Today in the location's timezone plus the next 6 days, consecutive and ascending (Q7).
+          minItems: 7
+          maxItems: 7
+          items:
+            $ref: '#/components/schemas/DayRankings'
+        attributions:
+          $ref: '#/components/schemas/Attributions'
+
+    DayRankings:
+      type: object
+      additionalProperties: false
+      required: [date, rankings]
+      properties:
+        date:
+          type: string
+          format: date
+        rankings:
+          type: array
+          description: |
+            All four activities, in rank order (rank 1 first). Ranked by score, highest first;
+            ties keep the fixed order SKIING, SURFING, OUTDOOR_SIGHTSEEING, INDOOR_SIGHTSEEING
+            (Q10). An activity with suitability `unknown` ranks last.
+          minItems: 4
+          maxItems: 4
+          items:
+            $ref: '#/components/schemas/ActivityRanking'
+
+    ActivityRanking:
+      type: object
+      additionalProperties: false
+      required: [rank, activity, score, suitability, reasons]
+      properties:
+        rank:
+          type: integer
+          minimum: 1
+          maximum: 4
+        activity:
+          $ref: '#/components/schemas/Activity'
+        score:
+          type: [integer, 'null']
+          minimum: 0
+          maximum: 100
+          description: 0–100, higher is better. `null` only when suitability is `unknown` (Q12).
+        suitability:
+          $ref: '#/components/schemas/Suitability'
+        reasons:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/Reason'
+      # Degraded mode is all-or-nothing: unknown <=> score null (Q12).
+      if:
+        properties:
+          suitability:
+            const: unknown
+      then:
+        properties:
+          score:
+            type: 'null'
+      else:
+        properties:
+          score:
+            type: integer
+
+    Activity:
+      type: string
+      enum: [SKIING, SURFING, OUTDOOR_SIGHTSEEING, INDOOR_SIGHTSEEING]
+
+    Suitability:
+      type: string
+      description: |
+        Band of the score (Q4): excellent 80–100, good 60–79, fair 40–59, poor 20–39,
+        unsuitable 0–19. `unknown` when the data needed is unavailable (degraded mode, Q12).
+      enum: [excellent, good, fair, poor, unsuitable, unknown]
+
+    Reason:
+      type: object
+      additionalProperties: false
+      required: [code, message]
+      properties:
+        code:
+          $ref: '#/components/schemas/ReasonCode'
+        message:
+          type: string
+          minLength: 1
+          description: Human-readable, metric units included, e.g. "High snowfall expected (30 cm)" (Q11).
+
+    ReasonCode:
+      type: string
+      description: |
+        Stable code for the weather condition behind a ranking (Q5). The code names the
+        condition; the message explains its effect on this activity. Clients must tolerate
+        codes they do not know (new codes may be added in a minor version).
+      enum:
+        - HEAVY_SNOWFALL
+        - LIGHT_SNOWFALL
+        - NO_FRESH_SNOW
+        - DEEP_SNOW_COVER
+        - NO_SNOW_COVER
+        - BELOW_FREEZING
+        - ABOVE_FREEZING
+        - CLEAR_SKIES
+        - CLOUDY
+        - FOG
+        - LIGHT_RAIN
+        - HEAVY_RAIN
+        - PLEASANT_TEMPERATURE
+        - COLD
+        - HOT
+        - STRONG_WIND
+        - THUNDERSTORM
+        - GOOD_SWELL
+        - SMALL_WAVES
+        - DANGEROUS_WAVES
+        - NO_MARINE_DATA
+        - MARINE_DATA_UNAVAILABLE
+        - GOOD_OUTDOOR_CONDITIONS
+        - POOR_OUTDOOR_CONDITIONS
+
+    Attributions:
+      type: array
+      description: Data sources that must be credited wherever the data is shown (CC BY 4.0, Q18).
+      minItems: 1
+      items:
+        type: object
+        additionalProperties: false
+        required: [text, url, licence]
+        properties:
+          text:
+            type: string
+          url:
+            type: string
+            format: uri
+          licence:
+            type: string
+
+    Problem:
+      type: object
+      description: RFC 9457 Problem Details, with a stable `code` extension (Q20).
+      required: [type, title, status, code]
+      properties:
+        type:
+          type: string
+          format: uri-reference
+          default: about:blank
+        title:
+          type: string
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+        code:
+          type: string
+          enum:
+            - INVALID_PARAMETER
+            - LOCATION_NOT_FOUND
+            - UPSTREAM_ERROR
+            - UPSTREAM_RATE_LIMITED
+            - UPSTREAM_TIMEOUT
+            - NOT_READY
+        invalidParams:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [name, reason]
+            properties:
+              name:
+                type: string
+              reason:
+                type: string
+
+  examples:
+    ChamonixRankings:
+      summary: An inland ski town in a snowy week (surfing is unsuitable every day, Q8)
+      value:
+        location:
+          id: 3027301
+          name: Chamonix
+          region: Auvergne-Rhône-Alpes
+          country: France
+          countryCode: FR
+          displayName: Chamonix, Auvergne-Rhône-Alpes, France
+          latitude: 45.92375
+          longitude: 6.86933
+          elevation: 1060
+          timezone: Europe/Paris
+          population: 10614
+        timezone: Europe/Paris
+        generatedAt: '2026-12-14T07:00:00Z'
+        attributions:
+          - text: Weather data by Open-Meteo.com
+            url: https://open-meteo.com/
+            licence: CC BY 4.0
+          - text: Location data by GeoNames
+            url: https://www.geonames.org/
+            licence: CC BY 4.0
+        days:
+          - date: '2026-12-14'
+            rankings:
+              - rank: 1
+                activity: SKIING
+                score: 86
+                suitability: excellent
+                reasons:
+                  - code: HEAVY_SNOWFALL
+                    message: High snowfall expected (30 cm)
+                  - code: BELOW_FREEZING
+                    message: Sub-zero temperatures keep the snow in good condition (max -4 °C)
+              - rank: 2
+                activity: INDOOR_SIGHTSEEING
+                score: 64
+                suitability: good
+                reasons:
+                  - code: POOR_OUTDOOR_CONDITIONS
+                    message: Heavy snowfall makes indoor sightseeing a good choice
+              - rank: 3
+                activity: OUTDOOR_SIGHTSEEING
+                score: 18
+                suitability: unsuitable
+                reasons:
+                  - code: HEAVY_SNOWFALL
+                    message: Heavy snowfall (30 cm) limits sightseeing outdoors
+              - rank: 4
+                activity: SURFING
+                score: 0
+                suitability: unsuitable
+                reasons:
+                  - code: NO_MARINE_DATA
+                    message: No sea nearby, so there is no marine forecast for this location
+          - date: '2026-12-15'
+            rankings:
+              - rank: 1
+                activity: SKIING
+                score: 74
+                suitability: good
+                reasons:
+                  - code: LIGHT_SNOWFALL
+                    message: Some fresh snow expected (8 cm)
+                  - code: DEEP_SNOW_COVER
+                    message: Deep snow cover (95 cm)
+              - rank: 2
+                activity: INDOOR_SIGHTSEEING
+                score: 55
+                suitability: fair
+                reasons:
+                  - code: POOR_OUTDOOR_CONDITIONS
+                    message: A cold, snowy day favours indoor sightseeing
+              - rank: 3
+                activity: OUTDOOR_SIGHTSEEING
+                score: 35
+                suitability: poor
+                reasons:
+                  - code: COLD
+                    message: Cold day (max -6 °C)
+                  - code: LIGHT_SNOWFALL
+                    message: Some snow expected (8 cm)
+              - rank: 4
+                activity: SURFING
+                score: 0
+                suitability: unsuitable
+                reasons:
+                  - code: NO_MARINE_DATA
+                    message: No sea nearby, so there is no marine forecast for this location
+          - date: '2026-12-16'
+            rankings:
+              - rank: 1
+                activity: SKIING
+                score: 70
+                suitability: good
+                reasons:
+                  - code: CLEAR_SKIES
+                    message: Clear skies and -2 °C
+                  - code: DEEP_SNOW_COVER
+                    message: Deep snow cover (100 cm)
+              - rank: 2
+                activity: OUTDOOR_SIGHTSEEING
+                score: 58
+                suitability: fair
+                reasons:
+                  - code: CLEAR_SKIES
+                    message: Clear skies
+                  - code: COLD
+                    message: Cold day (max -2 °C)
+              - rank: 3
+                activity: INDOOR_SIGHTSEEING
+                score: 30
+                suitability: poor
+                reasons:
+                  - code: GOOD_OUTDOOR_CONDITIONS
+                    message: Good outdoor conditions make indoor sightseeing less appealing
+              - rank: 4
+                activity: SURFING
+                score: 0
+                suitability: unsuitable
+                reasons:
+                  - code: NO_MARINE_DATA
+                    message: No sea nearby, so there is no marine forecast for this location
+          - date: '2026-12-17'
+            rankings:
+              - rank: 1
+                activity: INDOOR_SIGHTSEEING
+                score: 85
+                suitability: excellent
+                reasons:
+                  - code: POOR_OUTDOOR_CONDITIONS
+                    message: Heavy rain makes indoor sightseeing the best choice
+              - rank: 2
+                activity: SKIING
+                score: 15
+                suitability: unsuitable
+                reasons:
+                  - code: ABOVE_FREEZING
+                    message: Thaw expected (max 5 °C)
+                  - code: HEAVY_RAIN
+                    message: Heavy rain (15 mm) will spoil the snow
+              - rank: 3
+                activity: OUTDOOR_SIGHTSEEING
+                score: 12
+                suitability: unsuitable
+                reasons:
+                  - code: HEAVY_RAIN
+                    message: Heavy rain expected (15 mm)
+              - rank: 4
+                activity: SURFING
+                score: 0
+                suitability: unsuitable
+                reasons:
+                  - code: NO_MARINE_DATA
+                    message: No sea nearby, so there is no marine forecast for this location
+          - date: '2026-12-18'
+            rankings:
+              - rank: 1
+                activity: INDOOR_SIGHTSEEING
+                score: 50
+                suitability: fair
+                reasons:
+                  - code: CLOUDY
+                    message: Grey skies make indoor sightseeing a reasonable choice
+              - rank: 2
+                activity: SKIING
+                score: 45
+                suitability: fair
+                reasons:
+                  - code: NO_FRESH_SNOW
+                    message: No fresh snow expected
+                  - code: DEEP_SNOW_COVER
+                    message: Snow cover (70 cm)
+              - rank: 3
+                activity: OUTDOOR_SIGHTSEEING
+                score: 42
+                suitability: fair
+                reasons:
+                  - code: CLOUDY
+                    message: Overcast and 1 °C
+              - rank: 4
+                activity: SURFING
+                score: 0
+                suitability: unsuitable
+                reasons:
+                  - code: NO_MARINE_DATA
+                    message: No sea nearby, so there is no marine forecast for this location
+          - date: '2026-12-19'
+            rankings:
+              - rank: 1
+                activity: SKIING
+                score: 60
+                suitability: good
+                reasons:
+                  - code: CLEAR_SKIES
+                    message: Clear skies and -1 °C
+                  - code: NO_FRESH_SNOW
+                    message: No fresh snow expected
+              - rank: 2
+                activity: OUTDOOR_SIGHTSEEING
+                score: 60
+                suitability: good
+                reasons:
+                  - code: CLEAR_SKIES
+                    message: Clear skies and -1 °C
+              - rank: 3
+                activity: INDOOR_SIGHTSEEING
+                score: 28
+                suitability: poor
+                reasons:
+                  - code: GOOD_OUTDOOR_CONDITIONS
+                    message: Good outdoor conditions make indoor sightseeing less appealing
+              - rank: 4
+                activity: SURFING
+                score: 0
+                suitability: unsuitable
+                reasons:
+                  - code: NO_MARINE_DATA
+                    message: No sea nearby, so there is no marine forecast for this location
+          - date: '2026-12-20'
+            rankings:
+              - rank: 1
+                activity: INDOOR_SIGHTSEEING
+                score: 80
+                suitability: excellent
+                reasons:
+                  - code: POOR_OUTDOOR_CONDITIONS
+                    message: Strong wind and heavy snow make indoor sightseeing the best choice
+              - rank: 2
+                activity: SKIING
+                score: 52
+                suitability: fair
+                reasons:
+                  - code: HEAVY_SNOWFALL
+                    message: High snowfall expected (20 cm)
+                  - code: STRONG_WIND
+                    message: Strong wind (gusts 75 km/h) may close lifts
+              - rank: 3
+                activity: OUTDOOR_SIGHTSEEING
+                score: 10
+                suitability: unsuitable
+                reasons:
+                  - code: STRONG_WIND
+                    message: Strong wind (gusts 75 km/h)
+                  - code: HEAVY_SNOWFALL
+                    message: Heavy snowfall (20 cm)
+              - rank: 4
+                activity: SURFING
+                score: 0
+                suitability: unsuitable
+                reasons:
+                  - code: NO_MARINE_DATA
+                    message: No sea nearby, so there is no marine forecast for this location

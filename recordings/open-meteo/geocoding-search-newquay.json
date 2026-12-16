@@ -1,0 +1,52 @@
+{
+  "case": "geocoding-search-newquay",
+  "recordedAt": "2026-12-15T12:54:26.750Z",
+  "request": {
+    "url": "https://geocoding-api.open-meteo.com/v1/search?name=Newquay"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "results": [
+        {
+          "id": 2641589,
+          "name": "Newquay",
+          "latitude": 50.41557,
+          "longitude": -5.07319,
+          "elevation": 31,
+          "feature_code": "PPLA3",
+          "country_code": "GB",
+          "admin1_id": 6269131,
+          "admin2_id": 2652355,
+          "admin3_id": 7300025,
+          "timezone": "Europe/London",
+          "population": 20189,
+          "country_id": 2635167,
+          "country": "United Kingdom",
+          "admin1": "England",
+          "admin2": "Cornwall",
+          "admin3": "Newquay"
+        },
+        {
+          "id": 6296578,
+          "name": "Newquay Cornwall Airport",
+          "latitude": 50.44056,
+          "longitude": -4.99541,
+          "elevation": 118,
+          "feature_code": "AIRP",
+          "country_code": "GB",
+          "admin1_id": 6269131,
+          "admin2_id": 2652355,
+          "admin3_id": 7300021,
+          "timezone": "Europe/London",
+          "country_id": 2635167,
+          "country": "United Kingdom",
+          "admin1": "England",
+          "admin2": "Cornwall",
+          "admin3": "Mawgan-in-Pydar"
+        }
+      ],
+      "generationtime_ms": 0.12528896
+    }
+  }
+}

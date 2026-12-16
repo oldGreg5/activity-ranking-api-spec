@@ -1,0 +1,101 @@
+# CI: runs on every pull request and every push to main.
+#
+# Principle: DETERMINISTIC checks GATE (a red job blocks the merge); checks against a third party
+# only ALERT (see upstream-drift.yml). Nothing here talks to the real Open-Meteo, so every job
+# gives the same answer on every run.
+#
+#   checks          lint, types, step definitions, unit + fidelity tests          gate
+#   tests-of-tests  scenarios green vs the reference; every planted bug caught    gate
+#   spec            the scenarios vs the API: expected RED until the API exists,
+#                   so the run itself does not gate; the spec-status gate does:
+#                   red is fine, red for the WRONG reason is not                   gate + report
+#
+# Reporters come from playwright.config.ts. Never pass --reporter here: it replaces them all.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Least privilege: these jobs only read the code. Nothing in this workflow needs a secret.
+permissions:
+  contents: read
+
+# A newer push to the same branch makes an older run pointless.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, types and harness tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # Actions are pinned to a full commit SHA: a tag can be moved to other code, a SHA cannot.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # No `playwright install`: the suite drives an HTTP API, so no browser is needed.
+      - run: npm ci
+      # ESLint, Prettier, gplint, Redocly; tsc; bddgen (fails on a missing or ambiguous step);
+      # unit and fidelity tests (the simulator against real recorded Open-Meteo answers).
+      - run: npm run check
+
+  tests-of-tests:
+    name: The tests can tell right from wrong
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Every scenario passes against the reference implementation
+        run: npm run test:reference
+      - name: Every planted bug in the reference turns a scenario red
+        run: npm run test:mutants
+
+  spec:
+    name: Spec status (red for the right reason)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run gen
+      # Expected to fail until the API exists, so its result does not decide the job.
+      # --no-deps: the `checks` job already runs the unit and fidelity tests.
+      - name: Run the scenarios against the API (expected red until it exists)
+        continue-on-error: true
+        run: npx playwright test --project=spec --no-deps
+      # This decides the job: fails if any scenario is red for the wrong reason (a broken Given
+      # or When, a step error, a simulator gap, a timeout) or if the report is missing or partial.
+      # It also writes a table per acceptance criterion to the job summary.
+      - name: Spec-status gate
+        run: node scripts/spec-status.mjs
+      - name: Upload the reports (Playwright HTML, Cucumber HTML and JSON, JUnit)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: spec-reports
+          path: reports/
+          retention-days: 14
+          if-no-files-found: error

@@ -1,0 +1,16 @@
+{
+  "no-unnamed-features": "error",
+  "no-unnamed-scenarios": "error",
+  "no-dupe-feature-names": "error",
+  "no-dupe-scenario-names": ["error", "in-feature"],
+  "no-empty-file": "error",
+  "no-files-without-scenarios": "error",
+  "no-scenario-outlines-without-examples": "error",
+  "no-unused-variables": "error",
+  "no-duplicate-tags": "error",
+  "no-trailing-spaces": "error",
+  "new-line-at-eof": ["error", "yes"],
+  "use-and": "error",
+  "keywords-in-logical-order": ["error", { "detectMissingKeywords": true }],
+  "file-name": ["error", { "style": "snake_case" }]
+}

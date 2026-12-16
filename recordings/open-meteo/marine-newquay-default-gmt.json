@@ -1,0 +1,43 @@
+{
+  "case": "marine-newquay-default-gmt",
+  "recordedAt": "2026-12-15T12:54:29.577Z",
+  "request": {
+    "url": "https://marine-api.open-meteo.com/v1/marine?latitude=50.41557&longitude=-5.07319&daily=wave_height_max"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "latitude": 50.458336,
+      "longitude": -5.1249847,
+      "generationtime_ms": 0.18715858459472656,
+      "utc_offset_seconds": 0,
+      "timezone": "GMT",
+      "timezone_abbreviation": "GMT",
+      "elevation": 32,
+      "daily_units": {
+        "time": "iso8601",
+        "wave_height_max": "m"
+      },
+      "daily": {
+        "time": [
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "wave_height_max": [
+          3.46,
+          3.04,
+          2.72,
+          4.5,
+          5.26,
+          5.34,
+          3.86
+        ]
+      }
+    }
+  }
+}

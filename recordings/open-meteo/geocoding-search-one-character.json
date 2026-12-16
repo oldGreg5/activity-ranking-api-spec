@@ -1,0 +1,13 @@
+{
+  "case": "geocoding-search-one-character",
+  "recordedAt": "2026-12-15T12:54:27.321Z",
+  "request": {
+    "url": "https://geocoding-api.open-meteo.com/v1/search?name=N"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "generationtime_ms": 0.02515316
+    }
+  }
+}

@@ -1,0 +1,22 @@
+# dependencies
+node_modules/
+
+# generated (never edit, never commit)
+.features-gen/
+*.generated.ts
+
+# test output
+reports/
+test-results/
+playwright-report/
+blob-report/
+
+# local env / secrets
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

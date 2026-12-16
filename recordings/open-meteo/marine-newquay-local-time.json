@@ -1,0 +1,123 @@
+{
+  "case": "marine-newquay-local-time",
+  "recordedAt": "2026-12-15T12:54:54.975Z",
+  "request": {
+    "url": "https://marine-api.open-meteo.com/v1/marine?latitude=50.41557&longitude=-5.07319&daily=wave_height_max%2Cwave_period_max%2Cwave_direction_dominant%2Cswell_wave_height_max%2Cswell_wave_period_max%2Cswell_wave_direction_dominant%2Cwind_wave_height_max%2Cwind_wave_period_max%2Cwind_wave_direction_dominant&timezone=auto"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "latitude": 50.458336,
+      "longitude": -5.1249847,
+      "generationtime_ms": 0.28252601623535156,
+      "utc_offset_seconds": 0,
+      "timezone": "Europe/London",
+      "timezone_abbreviation": "GMT",
+      "elevation": 32,
+      "daily_units": {
+        "time": "iso8601",
+        "wave_height_max": "m",
+        "wave_period_max": "s",
+        "wave_direction_dominant": "°",
+        "swell_wave_height_max": "m",
+        "swell_wave_period_max": "s",
+        "swell_wave_direction_dominant": "°",
+        "wind_wave_height_max": "m",
+        "wind_wave_period_max": "s",
+        "wind_wave_direction_dominant": "°"
+      },
+      "daily": {
+        "time": [
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "wave_height_max": [
+          3.46,
+          3.04,
+          2.72,
+          4.5,
+          5.26,
+          5.34,
+          3.86
+        ],
+        "wave_period_max": [
+          13.3,
+          11.65,
+          10.8,
+          11.6,
+          15.7,
+          15.9,
+          9.75
+        ],
+        "wave_direction_dominant": [
+          269,
+          268,
+          262,
+          276,
+          267,
+          284,
+          297
+        ],
+        "swell_wave_height_max": [
+          3.28,
+          2.88,
+          2.3,
+          4.26,
+          5.2,
+          5.28,
+          2.34
+        ],
+        "swell_wave_period_max": [
+          12.15,
+          10.5,
+          9.75,
+          10.3,
+          13.25,
+          13.6,
+          11.55
+        ],
+        "swell_wave_direction_dominant": [
+          273,
+          270,
+          272,
+          274,
+          270,
+          273,
+          278
+        ],
+        "wind_wave_height_max": [
+          1.2,
+          1.26,
+          1.32,
+          2.54,
+          2.42,
+          3.08,
+          2.82
+        ],
+        "wind_wave_period_max": [
+          4.2,
+          4.1,
+          4.25,
+          6.3,
+          6.2,
+          6.65,
+          6.45
+        ],
+        "wind_wave_direction_dominant": [
+          218,
+          237,
+          205,
+          282,
+          250,
+          339,
+          317
+        ]
+      }
+    }
+  }
+}

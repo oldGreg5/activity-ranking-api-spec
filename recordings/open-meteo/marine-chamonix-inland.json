@@ -1,0 +1,53 @@
+{
+  "case": "marine-chamonix-inland",
+  "recordedAt": "2026-12-15T12:54:29.391Z",
+  "request": {
+    "url": "https://marine-api.open-meteo.com/v1/marine?latitude=45.92375&longitude=6.86933&daily=wave_height_max%2Cwave_period_max&timezone=auto"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "latitude": 45.958336,
+      "longitude": 6.8750153,
+      "generationtime_ms": 0.29265880584716797,
+      "utc_offset_seconds": 3600,
+      "timezone": "Europe/Paris",
+      "timezone_abbreviation": "GMT+1",
+      "elevation": 1041,
+      "daily_units": {
+        "time": "iso8601",
+        "wave_height_max": "m",
+        "wave_period_max": "s"
+      },
+      "daily": {
+        "time": [
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "wave_height_max": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "wave_period_max": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    }
+  }
+}

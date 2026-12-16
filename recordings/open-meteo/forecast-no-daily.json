@@ -1,0 +1,19 @@
+{
+  "case": "forecast-no-daily",
+  "recordedAt": "2026-12-15T12:54:28.382Z",
+  "request": {
+    "url": "https://api.open-meteo.com/v1/forecast?latitude=45.92375&longitude=6.86933&forecast_days=1"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "latitude": 45.920174,
+      "longitude": 6.856599,
+      "generationtime_ms": 0.0015497207641601562,
+      "utc_offset_seconds": 0,
+      "timezone": "GMT",
+      "timezone_abbreviation": "GMT",
+      "elevation": 1041
+    }
+  }
+}

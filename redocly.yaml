@@ -1,0 +1,10 @@
+extends:
+  - recommended-strict
+rules:
+  # Every example in the contract must match its own schema.
+  # allowAdditionalProperties: true stops Redocly injecting its own "no extra properties" check into
+  # every subschema (it broke the if/then/else on ActivityRanking). Strictness about extra properties
+  # still comes from the schemas' own additionalProperties: false.
+  no-invalid-media-type-examples:
+    severity: error
+    allowAdditionalProperties: true

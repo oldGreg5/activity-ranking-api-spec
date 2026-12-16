@@ -1,0 +1,14 @@
+{
+  "case": "forecast-latitude-95",
+  "recordedAt": "2026-12-15T12:54:28.843Z",
+  "request": {
+    "url": "https://api.open-meteo.com/v1/forecast?latitude=95&longitude=0&daily=weather_code"
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "reason": "Latitude must be in range of -90 to 90°. Given: 95.0.",
+      "error": true
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "name": "activity-ranking-api-spec",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Spec-first BDD test suite for an Activity Ranking API (city to 7-day activity suitability, using Open-Meteo)",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "gen": "npm run gen:types && npm run gen:bdd",
+    "gen:types": "openapi-typescript contract/openapi.yaml --redocly contract/redocly.typegen.yaml -o src/contract/api-types.generated.ts",
+    "gen:bdd": "bddgen",
+    "typecheck": "npm run gen:types && tsc --noEmit",
+    "lint": "npm run lint:ts && npm run lint:format && npm run lint:gherkin && npm run lint:contract",
+    "lint:ts": "npm run gen:types && eslint .",
+    "lint:format": "prettier --check .",
+    "lint:gherkin": "gplint features",
+    "lint:contract": "redocly lint contract/openapi.yaml",
+    "format": "prettier --write .",
+    "test": "npm run gen && playwright test --project=unit --project=fidelity --project=spec",
+    "test:harness": "npm run gen:types && playwright test --project=unit --project=fidelity",
+    "test:spec": "npm run gen && playwright test --project=spec",
+    "test:live": "npm run gen && playwright test --project=live",
+    "test:drift": "npm run gen && playwright test --project=drift",
+    "check": "npm run lint && npm run typecheck && npm run gen:bdd && npm run test:harness",
+    "record:open-meteo": "playwright test --project=record",
+    "test:reference": "npm run gen && playwright test --project=reference",
+    "test:mutants": "npm run gen && node scripts/kill-mutants.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.0",
+    "@redocly/cli": "2.91.0",
+    "@types/node": "22.20.8",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "gplint": "2.6.2",
+    "mockttp": "4.7.0",
+    "openapi-typescript": "7.13.0",
+    "playwright-bdd": "9.2.1",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.75.0",
+    "yaml": "2.9.1"
+  }
+}

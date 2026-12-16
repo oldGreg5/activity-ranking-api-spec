@@ -1,0 +1,5 @@
+# Deliberate, reviewed exceptions to the contract lint. Keep this list short and justified.
+contract/openapi.yaml:
+  # A readiness probe has no client errors: it takes no input. 503 covers "not ready".
+  operation-4xx-response:
+    - '#/paths/~1health/get/responses'

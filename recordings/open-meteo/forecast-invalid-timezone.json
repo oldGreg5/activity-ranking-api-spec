@@ -1,0 +1,14 @@
+{
+  "case": "forecast-invalid-timezone",
+  "recordedAt": "2026-12-15T12:54:28.697Z",
+  "request": {
+    "url": "https://api.open-meteo.com/v1/forecast?latitude=45.92375&longitude=6.86933&daily=weather_code&timezone=Mars%2FOlympus"
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "error": true,
+      "reason": "Invalid timezone"
+    }
+  }
+}

@@ -1,0 +1,243 @@
+{
+  "case": "forecast-chamonix-local-time",
+  "recordedAt": "2026-12-15T12:54:28.065Z",
+  "request": {
+    "url": "https://api.open-meteo.com/v1/forecast?latitude=45.92375&longitude=6.86933&daily=weather_code%2Ctemperature_2m_max%2Ctemperature_2m_min%2Ctemperature_2m_mean%2Capparent_temperature_max%2Capparent_temperature_min%2Cprecipitation_sum%2Crain_sum%2Cshowers_sum%2Csnowfall_sum%2Cprecipitation_hours%2Cprecipitation_probability_max%2Cwind_speed_10m_max%2Cwind_gusts_10m_max%2Cwind_direction_10m_dominant%2Csunshine_duration%2Cdaylight_duration%2Ccloud_cover_mean%2Cuv_index_max%2Csnow_depth_max%2Cvisibility_mean&timezone=auto"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "latitude": 45.920174,
+      "longitude": 6.856599,
+      "generationtime_ms": 1.8503665924072266,
+      "utc_offset_seconds": 3600,
+      "timezone": "Europe/Paris",
+      "timezone_abbreviation": "GMT+1",
+      "elevation": 1041,
+      "daily_units": {
+        "time": "iso8601",
+        "weather_code": "wmo code",
+        "temperature_2m_max": "°C",
+        "temperature_2m_min": "°C",
+        "temperature_2m_mean": "°C",
+        "apparent_temperature_max": "°C",
+        "apparent_temperature_min": "°C",
+        "precipitation_sum": "mm",
+        "rain_sum": "mm",
+        "showers_sum": "mm",
+        "snowfall_sum": "cm",
+        "precipitation_hours": "h",
+        "precipitation_probability_max": "%",
+        "wind_speed_10m_max": "km/h",
+        "wind_gusts_10m_max": "km/h",
+        "wind_direction_10m_dominant": "°",
+        "sunshine_duration": "s",
+        "daylight_duration": "s",
+        "cloud_cover_mean": "%",
+        "uv_index_max": "",
+        "snow_depth_max": "m",
+        "visibility_mean": "m"
+      },
+      "daily": {
+        "time": [
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21"
+        ],
+        "weather_code": [
+          3,
+          45,
+          45,
+          3,
+          61,
+          71,
+          77
+        ],
+        "temperature_2m_max": [
+          10.3,
+          7.9,
+          7.8,
+          7.7,
+          7.8,
+          3.7,
+          1.6
+        ],
+        "temperature_2m_min": [
+          4.8,
+          1.1,
+          -0.6,
+          1.6,
+          -1,
+          1.6,
+          -1.8
+        ],
+        "temperature_2m_mean": [
+          7.5,
+          5.7,
+          2.7,
+          4.2,
+          3.1,
+          2.6,
+          0.5
+        ],
+        "apparent_temperature_max": [
+          8.9,
+          6.5,
+          4.5,
+          4.8,
+          4.6,
+          0.8,
+          -1
+        ],
+        "apparent_temperature_min": [
+          2.2,
+          -1,
+          -3.2,
+          -1,
+          -3.8,
+          -1,
+          -5.6
+        ],
+        "precipitation_sum": [
+          0,
+          0,
+          0,
+          0,
+          0.3,
+          8.85,
+          6.9
+        ],
+        "rain_sum": [
+          0,
+          0,
+          0,
+          0,
+          0.3,
+          8.7,
+          6.9
+        ],
+        "showers_sum": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "snowfall_sum": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.11,
+          0
+        ],
+        "precipitation_hours": [
+          0,
+          0,
+          0,
+          0,
+          3,
+          19,
+          17
+        ],
+        "precipitation_probability_max": [
+          0,
+          0,
+          0,
+          32,
+          60,
+          87,
+          88
+        ],
+        "wind_speed_10m_max": [
+          8.2,
+          4.8,
+          6.9,
+          6.8,
+          9.4,
+          7.8,
+          8
+        ],
+        "wind_gusts_10m_max": [
+          18,
+          7.2,
+          14.8,
+          14,
+          18.4,
+          19.1,
+          24.8
+        ],
+        "wind_direction_10m_dominant": [
+          357,
+          260,
+          2,
+          4,
+          355,
+          318,
+          276
+        ],
+        "sunshine_duration": [
+          30170.35,
+          28774.24,
+          29554.69,
+          110.1,
+          8567.9,
+          0,
+          176.31
+        ],
+        "daylight_duration": [
+          31244.2,
+          31214.63,
+          31189.78,
+          31169.71,
+          31154.46,
+          31144.07,
+          31138.59
+        ],
+        "cloud_cover_mean": [
+          19,
+          25,
+          82,
+          96,
+          92,
+          100,
+          90
+        ],
+        "uv_index_max": [
+          2,
+          1.95,
+          1.9,
+          1.85,
+          1.4,
+          0.9,
+          1.55
+        ],
+        "snow_depth_max": [
+          0.16,
+          0.15,
+          0.14,
+          0,
+          0,
+          0.14,
+          0.17
+        ],
+        "visibility_mean": [
+          60741.67,
+          67260.84,
+          55328.33,
+          35068.33,
+          20683.33,
+          5119.17,
+          27163.34
+        ]
+      }
+    }
+  }
+}

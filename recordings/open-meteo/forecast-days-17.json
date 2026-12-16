@@ -1,0 +1,14 @@
+{
+  "case": "forecast-days-17",
+  "recordedAt": "2026-12-15T12:54:28.537Z",
+  "request": {
+    "url": "https://api.open-meteo.com/v1/forecast?latitude=45.92375&longitude=6.86933&daily=weather_code&forecast_days=17"
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "error": true,
+      "reason": "Forecast days is invalid. Allowed range 0 to 16. Given 17."
+    }
+  }
+}

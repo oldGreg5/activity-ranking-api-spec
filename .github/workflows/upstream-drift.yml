@@ -1,0 +1,84 @@
+# Upstream drift: does the real Open-Meteo still behave the way our simulator says it does?
+#
+# The simulator is checked against recorded real answers on every PR (fidelity tests, in
+# ci.yml). This workflow checks the other half: are those recordings still true? It calls the
+# real Open-Meteo, so its result depends on a third party (outages, rate limits, data updates).
+# That is why it ALERTS and never gates: it is not a required check, it runs on a schedule, and
+# when it fails it opens (or comments on) one issue instead of blocking anyone's merge.
+
+name: Upstream drift (Open-Meteo)
+
+on:
+  schedule:
+    # Daily at 04:23 UTC. Off the hour on purpose: on-the-hour schedules are the busiest and the
+    # most likely to start late.
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+  # Also after a change to the recordings or to what they are compared with.
+  push:
+    branches: [main]
+    paths:
+      - 'recordings/open-meteo/**'
+      - 'test/upstream/**'
+      - 'test/support/**'
+      - 'src/simulator/**'
+
+permissions:
+  contents: read
+
+# Never two at once: they would compete for the same free-tier rate limit.
+concurrency:
+  group: upstream-drift
+  cancel-in-progress: false
+
+jobs:
+  drift:
+    name: Compare the real Open-Meteo with the recordings
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write # only to raise the alert below
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run gen:types
+      # The drift project retries a failed case once (playwright.config.ts), so a single blip
+      # does not raise an alert.
+      - name: Compare
+        run: npx playwright test --project=drift
+      - name: Upload the reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: drift-reports
+          path: reports/
+          retention-days: 30
+      # One open issue at most: a second failure adds a comment instead of a new issue.
+      - name: Raise the alert
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title='Open-Meteo drift: the real API no longer matches the recordings'
+          body="The drift check failed: ${RUN_URL}
+
+          It may be a temporary outage or rate limit: rerun the workflow first.
+          If it fails again, Open-Meteo has changed. Then:
+          1. Read the failing case in the report (drift-reports artifact).
+          2. Re-record: \`npm run record:open-meteo\`, and review the diff of recordings/open-meteo.
+          3. Run \`npm run check\`: a failing fidelity test shows where the simulator must change.
+          4. Decide whether the API under test is affected (decisions.md)."
+          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body "$body"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"
+          fi

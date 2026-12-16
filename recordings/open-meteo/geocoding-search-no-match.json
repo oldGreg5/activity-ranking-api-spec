@@ -1,0 +1,13 @@
+{
+  "case": "geocoding-search-no-match",
+  "recordedAt": "2026-12-15T12:54:27.178Z",
+  "request": {
+    "url": "https://geocoding-api.open-meteo.com/v1/search?name=Lodnon"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "generationtime_ms": 0.07545948
+    }
+  }
+}

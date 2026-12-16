@@ -1,0 +1,14 @@
+{
+  "case": "geocoding-search-count-101",
+  "recordedAt": "2026-12-15T12:54:27.611Z",
+  "request": {
+    "url": "https://geocoding-api.open-meteo.com/v1/search?name=Chamonix&count=101"
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "error": true,
+      "reason": "Parameter count must be between 1 and 100."
+    }
+  }
+}

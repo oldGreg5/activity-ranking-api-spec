@@ -1,0 +1,14 @@
+{
+  "case": "geocoding-search-missing-name",
+  "recordedAt": "2026-12-15T12:54:27.466Z",
+  "request": {
+    "url": "https://geocoding-api.open-meteo.com/v1/search"
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "reason": "No value found (expected type 'String') at path 'name'. No String was found at 'name'.",
+      "error": true
+    }
+  }
+}
