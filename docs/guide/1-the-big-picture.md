@@ -118,13 +118,13 @@ its own settings. This repo has seven:
 
 | Project     | Runs                           | Against                                      | Expected                                           | When                                             |
 | ----------- | ------------------------------ | -------------------------------------------- | -------------------------------------------------- | ------------------------------------------------ |
-| `unit`      | 74 tests of the harness itself | Nothing external                             | Green                                              | Every change (CI)                                |
-| `fidelity`  | 21 cases                       | The simulator vs recorded real answers       | Green                                              | Every change (CI)                                |
+| `unit`      | 76 tests of the harness itself | Nothing external                             | Green                                              | Every change (CI)                                |
+| `fidelity`  | 22 cases                       | The simulator vs recorded real answers       | Green                                              | Every change (CI)                                |
 | `spec`      | 66 `@stubbed` scenarios        | The API under test + simulator               | **Red** until the API exists, for the right reason | Every change (CI, gated by the spec-status gate) |
 | `reference` | The same 66 scenarios          | The test-only reference API + simulator      | Green; red with a planted bug                      | Every change (CI)                                |
 | `live`      | 2 `@live` scenarios            | The API under test + the **real** Open-Meteo | Green once the API exists                          | By hand                                          |
-| `drift`     | 23 checks                      | The **real** Open-Meteo vs the recordings    | Green; red means Open-Meteo changed                | Nightly (CI, alerts only)                        |
-| `record`    | 21 cases                       | The **real** Open-Meteo                      | Writes new recordings                              | By hand, when re-recording                       |
+| `drift`     | 24 checks                      | The **real** Open-Meteo vs the recordings    | Green; red means Open-Meteo changed                | Nightly (CI, alerts only)                        |
+| `record`    | 22 cases                       | The **real** Open-Meteo                      | Writes new recordings                              | By hand, when re-recording                       |
 
 ## Gates and alerts
 

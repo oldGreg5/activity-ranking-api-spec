@@ -8,7 +8,7 @@ The ticket's five acceptance criteria, and the scenarios that test each one, are
 [acceptance-criteria.md](../acceptance-criteria.md).
 
 Counts quoted in the guide (scenarios, steps, tests, mutants, run times) were checked against
-the code and real runs when it was written, on 16 Dec 2026. If they differ from what you see, the
+the code and real runs when it was written, on 17 Dec 2026. If they differ from what you see, the
 code is right; please update the guide.
 
 ## Read it like a map: zoom in one level at a time
@@ -52,6 +52,7 @@ People understand systems differently, so the guide shows the same system three 
 1. The API does not exist yet; **the tests describe it**, and they fail until it is built.
 2. They fail **for the right reason**: every failure says what was expected, in business words.
 3. A **simulator** stands in for Open-Meteo, so every scenario controls the weather exactly.
-4. The simulator is **checked against real Open-Meteo** answers, so it cannot drift into fiction.
+4. The simulator must give the same answers as **recorded real Open-Meteo** (every PR), and the
+   recordings are re-checked against the real service daily, so it cannot drift into fiction.
 5. The tests are **tested themselves**: they pass against a reference implementation and catch
    11 deliberately planted bugs.

@@ -184,11 +184,20 @@ Facts marked **(verified)** were checked against the live Open-Meteo APIs on 11�
     (GB), not "100 Mile House"; `ondon` finds Ondon (MM), not London;
   - there is some undocumented extra matching: `ork` returns **Cork** first; `New Yo` returns
     New York, but also York and Florence;
-  - badly misspelt names find nothing: `Lodnon`.
+  - badly misspelt names find nothing: `Lodnon`;
+  - case and accents are ignored, and `ł` counts as `l`: `Łódź` finds the city first, whose
+    English name is `Lodz` **(verified 17 Dec)**. The simulator matches the same way, and a
+    recorded case (`geocoding-search-lodz`) holds it to the real answer.
 
   The order is **not** population: London, Ontario (422k) comes before Londrina (581k)
   **(verified)**, so we never promise "biggest first". Upstream returns 10 by default
   **(verified)**; 5 suits a dropdown.
+
+- **Names are in English.** The contract has no `language` parameter, so the API asks Open-Meteo
+  without one, which means English **(verified)**: the city of Łódź is returned as `Lodz`
+  (region "Łódź Voivodeship"), while `language=pl` would return `Łódź`. Localised names would
+  need a `language` parameter in the contract, passed through to Open-Meteo; the simulator
+  answers any other language with 501, so adding one means modelling it in the simulator first.
 
 ### Q18. Licensing and attribution
 

@@ -71,15 +71,15 @@ flowchart LR
 
 ## What you will find inside
 
-| Thing             | Where                    | One line                                                                                      |
-| ----------------- | ------------------------ | --------------------------------------------------------------------------------------------- |
-| The contract      | `contract/openapi.yaml`  | The exact shape of every request and response                                                 |
-| The decisions     | `docs/decisions.md`      | 21 questions the ticket left open, each answered with evidence                                |
-| The scenarios     | `features/*.feature`     | 44 scenarios in plain English, traced to the [acceptance criteria](../acceptance-criteria.md) |
-| The steps         | `src/steps/`             | The code behind each English line                                                             |
-| The simulator     | `src/simulator/`         | A fake Open-Meteo that behaves like the real one                                              |
-| The recordings    | `recordings/open-meteo/` | Real Open-Meteo answers the simulator is checked against                                      |
-| The reference API | `src/reference-api/`     | Test-only: proves the tests can pass, and catch bugs                                          |
-| CI                | `.github/workflows/`     | What runs on every change, and what runs every night                                          |
+| Thing             | Where                    | One line                                                                                                                              |
+| ----------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| The contract      | `contract/openapi.yaml`  | The exact shape of every request and response                                                                                         |
+| The decisions     | `docs/decisions.md`      | 21 questions the ticket left open, each answered with evidence                                                                        |
+| The scenarios     | `features/*.feature`     | 44 scenarios in plain English, traced to the [acceptance criteria](../acceptance-criteria.md)                                         |
+| The steps         | `src/steps/`             | The code behind each English line                                                                                                     |
+| The simulator     | `src/simulator/`         | A fake Open-Meteo that behaves like the real one                                                                                      |
+| The recordings    | `recordings/open-meteo/` | Real Open-Meteo answers. The simulator must match them (fidelity, every PR); real Open-Meteo is re-checked against them daily (drift) |
+| The reference API | `src/reference-api/`     | Test-only: proves the tests can pass, and catch bugs                                                                                  |
+| CI                | `.github/workflows/`     | What runs on every change, and what runs every night                                                                                  |
 
 **Next:** [Level 1, the big picture](1-the-big-picture.md).

@@ -1,0 +1,52 @@
+{
+  "case": "geocoding-search-lodz",
+  "recordedAt": "2026-12-17T15:54:11.496Z",
+  "request": {
+    "url": "https://geocoding-api.open-meteo.com/v1/search?name=%C5%81%C3%B3d%C5%BA&count=2"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "results": [
+        {
+          "id": 3093133,
+          "name": "Lodz",
+          "latitude": 51.77058,
+          "longitude": 19.47395,
+          "elevation": 214,
+          "feature_code": "PPLA",
+          "country_code": "PL",
+          "admin1_id": 3337493,
+          "admin2_id": 6697536,
+          "admin3_id": 7531754,
+          "timezone": "Europe/Warsaw",
+          "population": 639890,
+          "country_id": 798544,
+          "country": "Poland",
+          "admin1": "Łódź Voivodeship",
+          "admin2": "Lodz",
+          "admin3": "Łódź"
+        },
+        {
+          "id": 3093132,
+          "name": "Łódź",
+          "latitude": 52.2545,
+          "longitude": 16.74231,
+          "elevation": 79,
+          "feature_code": "PPL",
+          "country_code": "PL",
+          "admin1_id": 3337498,
+          "admin2_id": 7530994,
+          "admin3_id": 7533192,
+          "timezone": "Europe/Warsaw",
+          "country_id": 798544,
+          "country": "Poland",
+          "admin1": "Greater Poland",
+          "admin2": "Poznań County",
+          "admin3": "Gmina Stęszew"
+        }
+      ],
+      "generationtime_ms": 0.172019
+    }
+  }
+}

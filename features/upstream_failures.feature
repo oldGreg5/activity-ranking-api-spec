@@ -44,7 +44,6 @@ Feature: What the API says when Open-Meteo lets it down
     And surfing ranks last every day
     And skiing, outdoor sightseeing and indoor sightseeing still have a score every day
 
-  @AC1 @AC2
   Scenario: A place search failure becomes a 502
     Given Open-Meteo's place search responds with a server error
     When I search for "Lond"

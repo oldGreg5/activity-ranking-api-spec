@@ -14,8 +14,8 @@ criterion's scenarios, plus the ones that define its terms.
 
 | AC  | The ticket asks that the API…                                                                                                                  | How the contract meets it                                                                                                                                                      | Decisions                 |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------- |
-| AC1 | accepts a city or town name as input                                                                                                           | `GET /v1/activity-rankings?city=`: one match → 200 with the rankings, several → 300 with the candidates to choose from, none → 404. Also `GET /v1/locations?query=` to search. | Q1, Q2, Q12, Q14, Q16     |
-| AC2 | also accepts part of a name and returns a list of possible matches                                                                             | `GET /v1/locations?query=&limit=`: places whose name starts with the query, in Open-Meteo's relevance order, 5 by default, at most 10.                                         | Q1, Q12, Q17              |
+| AC1 | accepts a city or town name as input                                                                                                           | `GET /v1/activity-rankings?city=`: one match → 200 with the rankings, several → 300 with the candidates to choose from, none → 404. Also `GET /v1/locations?query=` to search. | Q1, Q2, Q14, Q16          |
+| AC2 | also accepts part of a name and returns a list of possible matches                                                                             | `GET /v1/locations?query=&limit=`: places whose name starts with the query, in Open-Meteo's relevance order, 5 by default, at most 10.                                         | Q1, Q17                   |
 | AC3 | gets its 7-day weather from Open-Meteo                                                                                                         | Not visible in the response: the tests read the simulator's journal of what the API asked Open-Meteo (forecast and marine) and check it covered the same 7 local days.         | Q6, Q7                    |
 | AC4 | ranks every day for every activity by how suitable the weather is                                                                              | Each day has all four activities with `rank` 1–4, a `score` 0–100 and a `suitability` band. Tests assert bands, order and relationships, never exact scores.                   | Q3, Q4, Q8, Q10, Q13, Q19 |
 | AC5 | includes, per day and per activity, the date, the activity name, a measure of suitability and the reasoning (such as "High snowfall expected") | `days[].date` (local), `rankings[].activity`, `suitability` and `score`, and `reasons[]` with a stable `code` and a human `message` with units.                                | Q4, Q5, Q6, Q7            |
@@ -26,30 +26,28 @@ Counts are tests: a Scenario Outline runs once per row of its Examples table. Th
 per-AC table that CI writes to the job summary (`node scripts/spec-status.mjs` prints it
 locally after a spec run).
 
-### AC1: a city or town name (13 tests)
+### AC1: a city or town name (12 tests)
 
-| Feature                     | Scenario                                                        | Tests |
-| --------------------------- | --------------------------------------------------------------- | ----- |
-| `location_search.feature`   | The full name of a town finds that town                         | 1     |
-| `location_search.feature`   | Real place names are accepted as typed: `<typed>`               | 6     |
-| `rankings_by_name.feature`  | A name that matches one place returns that place's rankings     | 1     |
-| `rankings_by_name.feature`  | Places that are not towns do not make a name ambiguous          | 1     |
-| `rankings_by_name.feature`  | A name that matches several places asks the traveller to choose | 1     |
-| `rankings_by_name.feature`  | A name that matches no place is not found                       | 1     |
-| `rankings_by_name.feature`  | An invalid name is rejected before Open-Meteo is called         | 1     |
-| `upstream_failures.feature` | A place search failure becomes a 502 (also AC2)                 | 1     |
+| Feature                    | Scenario                                                        | Tests |
+| -------------------------- | --------------------------------------------------------------- | ----- |
+| `location_search.feature`  | The full name of a town finds that town                         | 1     |
+| `location_search.feature`  | Real place names are accepted as typed: `<typed>`               | 6     |
+| `rankings_by_name.feature` | A name that matches one place returns that place's rankings     | 1     |
+| `rankings_by_name.feature` | Places that are not towns do not make a name ambiguous          | 1     |
+| `rankings_by_name.feature` | A name that matches several places asks the traveller to choose | 1     |
+| `rankings_by_name.feature` | A name that matches no place is not found                       | 1     |
+| `rankings_by_name.feature` | An invalid name is rejected before Open-Meteo is called         | 1     |
 
-### AC2: a partial name returns the possible matches (7 tests)
+### AC2: a partial name returns the possible matches (6 tests)
 
-| Feature                     | Scenario                                                                 | Tests |
-| --------------------------- | ------------------------------------------------------------------------ | ----- |
-| `location_search.feature`   | Part of a name finds every place that starts with it                     | 1     |
-| `location_search.feature`   | Places with the same name can be told apart                              | 1     |
-| `location_search.feature`   | Matches keep Open-Meteo's relevance order, which is not population order | 1     |
-| `location_search.feature`   | A search returns 5 matches unless asked for more                         | 1     |
-| `location_search.feature`   | A search returns up to 10 matches when asked                             | 1     |
-| `location_search.feature`   | A badly misspelt name finds nothing                                      | 1     |
-| `upstream_failures.feature` | A place search failure becomes a 502 (also AC1)                          | 1     |
+| Feature                   | Scenario                                                                 | Tests |
+| ------------------------- | ------------------------------------------------------------------------ | ----- |
+| `location_search.feature` | Part of a name finds every place that starts with it                     | 1     |
+| `location_search.feature` | Places with the same name can be told apart                              | 1     |
+| `location_search.feature` | Matches keep Open-Meteo's relevance order, which is not population order | 1     |
+| `location_search.feature` | A search returns 5 matches unless asked for more                         | 1     |
+| `location_search.feature` | A search returns up to 10 matches when asked                             | 1     |
+| `location_search.feature` | A badly misspelt name finds nothing                                      | 1     |
 
 ### AC3: the 7-day weather comes from Open-Meteo (3 tests)
 
@@ -85,17 +83,17 @@ locally after a spec run).
 
 ## Beyond the five criteria
 
-The ticket also says the API must be fit for a real front end. That is where 22 of the 66
+The ticket also says the API must be fit for a real front end. That is where 23 of the 66
 stubbed tests come from: they test behaviour the criteria imply but do not state, and they are
 traced to the decision that defines it instead of to an AC.
 
-| Area                                                                     | Feature                     | Decisions                 | Tests |
-| ------------------------------------------------------------------------ | --------------------------- | ------------------------- | ----- |
-| Input rules: length, control characters, unusual but real input, `limit` | `location_search.feature`   | Q14, Q17                  | 12    |
-| What counts as a place: no airports or parks; ski villages count         | `location_search.feature`   | Q16                       | 2     |
-| Attribution to Open-Meteo and GeoNames                                   | `rankings_response.feature` | Q18                       | 1     |
-| Open-Meteo failing: 502, 503 with Retry-After, 504, degraded surfing     | `upstream_failures.feature` | Q12, Q21                  | 6     |
-| An unknown place id is not found (404)                                   | `rankings_response.feature` | Q1 (rankings by place id) | 1     |
+| Area                                                                               | Feature                     | Decisions                 | Tests |
+| ---------------------------------------------------------------------------------- | --------------------------- | ------------------------- | ----- |
+| Input rules: length, control characters, unusual but real input, `limit`           | `location_search.feature`   | Q14, Q17                  | 12    |
+| What counts as a place: no airports or parks; ski villages count                   | `location_search.feature`   | Q16                       | 2     |
+| Attribution to Open-Meteo and GeoNames                                             | `rankings_response.feature` | Q18                       | 1     |
+| Open-Meteo failing: 502, 503 with Retry-After, 504, degraded surfing, place search | `upstream_failures.feature` | Q12, Q21                  | 7     |
+| An unknown place id is not found (404)                                             | `rankings_response.feature` | Q1 (rankings by place id) | 1     |
 
 The two `@live` tests in `live_smoke.feature` run on demand against the real Open-Meteo. They
 check only what holds for any weather (the contract, 7 local days, four activities ranked) and

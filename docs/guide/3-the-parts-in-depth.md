@@ -276,21 +276,21 @@ loudly instead of guessing."_
 
 ```mermaid
 flowchart LR
-    OM["Real Open-Meteo"] -->|"npm run record:open-meteo<br/>(by hand)"| REC["recordings/open-meteo/*.json<br/>21 golden files"]
+    OM["Real Open-Meteo"] -->|"npm run record:open-meteo<br/>(by hand)"| REC["recordings/open-meteo/*.json<br/>22 golden files"]
     REC -->|"fidelity: every change, in CI<br/>simulator must give the same answer"| SIM["Simulator"]
     OM -->|"drift: every night, in CI<br/>still the same as recorded?"| REC
     DRIFT["Drift fails"] -->|"opens / comments on an issue"| HUMAN["A person re-records,<br/>reads the diff,<br/>updates the simulator"]
 ```
 
-- **One case list** (`test/support/open-meteo-cases.ts`, 21 cases) feeds all three: recording,
+- **One case list** (`test/support/open-meteo-cases.ts`, 22 cases) feeds all three: recording,
   fidelity and drift. A case is a real request with a description of the behaviour it pins
   ("an invalid time zone is a 400 with this message").
 - **Golden files** store the real response. Values that change every time
   (`generationtime_ms`, today's dates, the actual temperatures) are **normalised** to their type
   before comparing; dates and offsets are checked separately against the clock.
-- **Fidelity** (21 tests, every change): the simulator must give the same normalised answer as
+- **Fidelity** (22 tests, every change): the simulator must give the same normalised answer as
   the recording. Fast, deterministic: a **gate**.
-- **Drift** (23 checks, nightly): the real Open-Meteo must still give the recorded answer, plus
+- **Drift** (24 checks, nightly): the real Open-Meteo must still give the recorded answer, plus
   two probes of matching behaviour the simulator deliberately does not copy ("ork" returns Cork
   first). Depends on the internet: an **alert**, never a gate.
 
@@ -311,7 +311,7 @@ failing _correctly_? Four layers answer it:
 
 ```mermaid
 flowchart TB
-    L1["1 · Unit tests of the harness (74)<br/>builders, simulator rules, client, contract validator"]
+    L1["1 · Unit tests of the harness (76)<br/>builders, simulator rules, client, contract validator"]
     L2["2 · Reference implementation<br/>all 66 scenarios must PASS<br/>→ the steps can be satisfied"]
     L3["3 · Planted bugs (11 mutants)<br/>each must make a chosen scenario FAIL<br/>→ the steps can tell right from wrong"]
     L4["4 · Spec-status gate<br/>with no API, every failure must be<br/>the right kind of failure"]
@@ -359,8 +359,8 @@ decision diagram in Level 2). It writes a table per acceptance criterion to the 
 
 | Acceptance criterion | Scenarios | Green | Red (right reason) | Red (wrong reason) |
 | -------------------- | --------: | ----: | -----------------: | -----------------: |
-| @AC1                 |        13 |     0 |                 13 |                  0 |
-| @AC2                 |         7 |     0 |                  7 |                  0 |
+| @AC1                 |        12 |     0 |                 12 |                  0 |
+| @AC2                 |         6 |     0 |                  6 |                  0 |
 | @AC3                 |         3 |     0 |                  3 |                  0 |
 | @AC4                 |        19 |     0 |                 19 |                  0 |
 | @AC5                 |         3 |     0 |                  3 |                  0 |

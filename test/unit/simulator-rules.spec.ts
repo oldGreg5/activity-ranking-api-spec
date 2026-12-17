@@ -41,6 +41,8 @@ test.describe('place name matching (prefix of the whole name)', () => {
     ['London', '  LONDON  ', true],
     ['London', 'ondon', false], // not a substring search
     ['São Paulo', 'sao paulo', true], // accents ignored
+    ['Lodz', 'Łódź', true], // ł counts as l, both ways
+    ['Łódź', 'Lodz', true],
     ['L’Aquila', "L'Aquila", true], // both apostrophes
     ["Val d'Isère", "Val-d'Isère", true], // hyphen and space alike
     ["Val d'Isère", 'Val d Isere', false], // the apostrophe still matters

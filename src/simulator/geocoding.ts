@@ -1,10 +1,11 @@
 import { answer, gap, upstreamError, type HandlerResult, type SimPlace } from './types';
 
 /**
- * Open-Meteo geocoding, as observed on 13–15 Dec 2026:
+ * Open-Meteo geocoding, as observed on 13–17 Dec 2026:
  *  - `name` is trimmed; under 2 characters returns no results;
  *  - matching is a prefix of the WHOLE name (`Mile House` does not find "100 Mile House"),
- *    ignoring case and accents, treating both apostrophes (' and ’) and hyphen/space alike;
+ *    ignoring case and accents (ł counts as l: "Łódź" finds "Lodz"), treating both apostrophes
+ *    (' and ’) and hyphen/space alike;
  *  - results keep the upstream relevance order (here: the order places were programmed);
  *  - `count` defaults to 10, must be 1–100;
  *  - no match → 200 with NO `results` key at all;
@@ -22,6 +23,7 @@ export function fold(text: string): string {
     .normalize('NFD')
     .replace(/\p{M}/gu, '') // drop accents: "São" → "Sao"
     .toLowerCase()
+    .replace(/ł/g, 'l') // no accent mark to drop: "Łódź" → "lodz", as Open-Meteo matches it
     .replace(/[’‘`´]/g, "'") // curly and other apostrophes → '
     .replace(/-/g, ' ') // "Val-d'Isère" matches "Val d'Isère"
     .replace(/\s+/g, ' ')

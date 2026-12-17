@@ -80,6 +80,15 @@ export const UPSTREAM_CASES: readonly UpstreamCase[] = [
     behaviour: 'the name is trimmed and matched case-insensitively',
   },
   {
+    id: 'geocoding-search-lodz',
+    service: 'geocoding',
+    path: '/v1/search',
+    query: { name: 'Łódź', count: '2' },
+    places: [3093133, 3093132],
+    simulator: 'same',
+    behaviour: 'ł matches l: "Łódź" finds the city (English name "Lodz") first, then the village',
+  },
+  {
     id: 'geocoding-search-no-match',
     service: 'geocoding',
     path: '/v1/search',
